@@ -1,13 +1,22 @@
 {
-  "name": "Camisetas del taller",
-  "short_name": "Camisetas",
+  "name": "T31 Store",
+  "short_name": "T31 Store",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f6f5f1",
   "theme_color": "#1b1d22",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
