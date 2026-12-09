@@ -217,7 +217,7 @@ const ADMIN_PIN = "1234";   // cámbialo
 /* ---------- Catálogo (roly.eu y fruitoftheloom.eu, dic. 2026; tonos orientativos) ---------- */
 const C=s=>s.trim().split('\n').map(l=>{const [code,name,hex]=l.split('|').map(x=>x.trim());return{code,name,hex}});
 const MODELS={
-  dogo:{cat:'cam',marca:'Roly',nombre:'Dogo Premium',ref:'CA6502',para:'Hombre · niño',det:'100% algodón, 165 g/m²',alt:'super',bahia:'https://www.uniformesbahia.com/shop?search=CA6502',url:'https://roly.eu/es/model_CA6502',
+  dogo:{cat:'cam',marca:'Roly',nombre:'Dogo Premium',ref:'CA6502',para:'Hombre · niño',det:'100% algodón, 165 g/m²',alt:'super',bahia:'https://www.uniformesbahia.com/shop/camiseta-m-c-cro-dogo-premium-100-algodon-165-gramos-2090',url:'https://roly.eu/es/model_CA6502',
     tallas:['S','M','L','XL','2XL','3XL','4XL','5XL'],kids:['3/4','5/6','7/8','9/10','11/12'],
     limites:{'4XL':['01','02','55','56','05','58'],'5XL':['01','02']},
     nota:'4XL solo en blanco, negro, marino, verde botella, royal y gris vigoré. 5XL solo en blanco y negro. Las tallas de niño (años) no vienen en todos los colores.',
@@ -253,7 +253,7 @@ const MODELS={
 78|Rosetón|#e0457b
 230|Orquídea|#b07cc6
 71|Púrpura|#5b2a86`)},
-  capri:{cat:'cam',marca:'Roly',nombre:'Capri',ref:'CA6683',para:'Mujer',det:'Entallada, 100% algodón, 170 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=CA6683',url:'https://roly.eu/es/model_CA6683',
+  capri:{cat:'cam',marca:'Roly',nombre:'Capri',ref:'CA6683',para:'Mujer',det:'Entallada, 100% algodón, 170 g/m²',bahia:'https://www.uniformesbahia.com/shop/camiseta-sra-m-c-cuello-redondo-170-gr-100-alg-capri-2117',url:'https://roly.eu/es/model_CA6683',
     tallas:['S','M','L','XL','2XL','3XL'],
     colores:C(`01|Blanco|#ffffff
 132|Blanco vintage|#f3eee2
@@ -377,7 +377,7 @@ CQ|Chocolate|#4e342e
 05221|Royal / amarillo flúor|#1f4fa8/#e6f224
 58221|Gris / amarillo flúor|#a7a9ac/#e6f224
 58223|Gris / naranja flúor|#a7a9ac/#ff6a13`)},
-  ulan:{cat:'sud',marca:'Roly',nombre:'Ulan',ref:'CQ6439',para:'Unisex · niño',det:'Sudadera con cremallera y cuello alto, 280 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=CQ6439',url:'https://roly.eu/es/model_CQ6439',
+  ulan:{cat:'sud',marca:'Roly',nombre:'Ulan',ref:'CQ6439',para:'Unisex · niño',det:'Sudadera con cremallera y cuello alto, 280 g/m²',bahia:'https://www.uniformesbahia.com/shop/sudadera-cremallera-entera-ulan-roly-6439-2151',url:'https://roly.eu/es/model_CQ6439',
     tallas:['XS','S','M','L','XL','2XL','3XL'],kids:['3/4','5/6','7/8','9/10','11/12'],
     colores:C(`01|Blanco|#ffffff
 02|Negro|#1a1a1a
@@ -387,7 +387,7 @@ CQ|Chocolate|#4e342e
 57|Granate|#7a1f2e
 60|Rojo|#c62828
 56|Verde botella|#1b4d3e`)},
-  luciane:{cat:'sud',marca:'Roly',nombre:'Luciane',ref:'SM1195',para:'Hombre',det:'Polar con cremallera, 300 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=SM1195',url:'https://roly.eu/es/model_SM1195',
+  luciane:{cat:'sud',marca:'Roly',nombre:'Luciane',ref:'SM1195',para:'Hombre',det:'Polar con cremallera, 300 g/m²',bahia:'https://www.uniformesbahia.com/shop/sudadera-polar-cuello-alto-bolsillo-cremallera-luciane-sm1195-2368',url:'https://roly.eu/es/model_SM1195',
     tallas:['S','M','L','XL','2XL','3XL'],
     colores:C(`02|Negro|#1a1a1a
 55|Marino|#1f2a44
@@ -404,7 +404,7 @@ CQ|Chocolate|#4e342e
 07|Blanco|#ffffff
 03|Verde caza|#3d4a33
 12|Rojo|#c62828`)},
-  vel103004:{cat:'pan',marca:'Velilla',nombre:'Pantalón bicolor Total Match',ref:'103004',para:'Unisex',det:'Multibolsillos, sarga 200 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=103004',logoOpt:true,
+  vel103004:{cat:'pan',marca:'Velilla',nombre:'Pantalón bicolor Total Match',ref:'103004',para:'Unisex',det:'Multibolsillos, sarga 200 g/m²',bahia:'https://www.uniformesbahia.com/shop/pantalon-de-trabajo-multibolsillos-total-match-velilla-103004-3614',logoOpt:true,
     tallas:['34','36','38','40','42','44','46','48','50','52','54','56','58','60'],
     nota:'Talla europea de pantalón.',
     colores:C(`00/12|Negro / rojo|#1a1a1a/#c62828
@@ -419,7 +419,7 @@ CQ|Chocolate|#4e342e
 08/05|Gris / celeste|#6e7277/#8ec5ea
 08/16|Gris / naranja|#6e7277/#ef6c00
 08/25|Gris / verde lima|#6e7277/#9ccc3c`)},
-  vel103008s:{cat:'pan',marca:'Velilla',nombre:'Pantalón stretch bicolor flúor',ref:'103008S',para:'Unisex',det:'Elástico, 6 bolsillos, 240 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=103008S',logoOpt:true,
+  vel103008s:{cat:'pan',marca:'Velilla',nombre:'Pantalón stretch bicolor flúor',ref:'103008S',para:'Unisex',det:'Elástico, 6 bolsillos, 240 g/m²',bahia:'https://www.uniformesbahia.com/shop/pantalon-multibolsillos-match-velilla-103008s-3618',logoOpt:true,
     tallas:['34','36','38','40','42','44','46','48','50','52','54','56','58','60'],
     nota:'Talla europea de pantalón.',
     colores:C(`00/20|Negro / amarillo flúor|#1a1a1a/#e6f224
@@ -428,6 +428,14 @@ CQ|Chocolate|#4e342e
 08/19|Gris / naranja flúor|#6e7277/#ff6a13
 01/20|Marino / amarillo flúor|#1f2a44/#e6f224
 01/19|Marino / naranja flúor|#1f2a44/#ff6a13`)},
+  vel103009s:{cat:'pan',marca:'Velilla',nombre:'Bermuda stretch multibolsillos',ref:'103009S',para:'Unisex',det:'Pantalón corto elástico, 6 bolsillos, 240 g/m²',url:'https://www.velilla-group.com/es/bermuda-stretch-103009s',bahia:'https://www.uniformesbahia.com/shop/pantalon-corto-elastico-velilla-103009s-3619',logoOpt:true,
+    tallas:['34','36','38','40','42','44','46','48','50','52','54','56','58','60'],
+    nota:'Talla europea de pantalón.',
+    colores:C(`00|Negro|#1a1a1a
+08|Gris|#6e7277
+61|Azul navy|#24304d
+46|Beige arena|#c9b48f
+07|Blanco|#ffffff`)},
   vel103007:{cat:'pan',marca:'Velilla',nombre:'Bermuda bicolor Total Match',ref:'103007',para:'Unisex',det:'Pantalón corto, 6 bolsillos, 200 g/m²',bahia:'https://www.uniformesbahia.com/shop/pantalon-corto-total-match-velilla-103007-3617',logoOpt:true,
     tallas:['34','36','38','40','42','44','46','48','50','52','54','56','58','60'],
     nota:'Talla europea de pantalón.',
@@ -446,15 +454,7 @@ CQ|Chocolate|#4e342e
 01/16|Marino / naranja|#1f2a44/#ef6c00
 01/12|Marino / rojo|#1f2a44/#c62828
 01/25|Marino / verde lima|#1f2a44/#9ccc3c`)},
-  vel103009s:{cat:'pan',marca:'Velilla',nombre:'Bermuda stretch multibolsillos',ref:'103009S',para:'Unisex',det:'Pantalón corto elástico, 6 bolsillos, 240 g/m²',url:'https://www.velilla-group.com/es/bermuda-stretch-103009s',bahia:'https://www.uniformesbahia.com/shop?search=103009S',logoOpt:true,
-    tallas:['34','36','38','40','42','44','46','48','50','52','54','56','58','60'],
-    nota:'Talla europea de pantalón.',
-    colores:C(`00|Negro|#1a1a1a
-08|Gris|#6e7277
-61|Azul navy|#24304d
-46|Beige arena|#c9b48f
-07|Blanco|#ffffff`)},
-  vel103010s:{cat:'pan',marca:'Velilla',nombre:'Bermuda stretch bicolor flúor',ref:'103010S',para:'Unisex',det:'Pantalón corto elástico, 6 bolsillos, 240 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=103010S',logoOpt:true,
+  vel103010s:{cat:'pan',marca:'Velilla',nombre:'Bermuda stretch bicolor flúor',ref:'103010S',para:'Unisex',det:'Pantalón corto elástico, 6 bolsillos, 240 g/m²',bahia:'https://www.uniformesbahia.com/shop/pantalon-corto-match-fluor-velilla-103010s-3620',logoOpt:true,
     tallas:['34','36','38','40','42','44','46','48','50','52','54','56','58','60'],
     nota:'Talla europea de pantalón.',
     colores:C(`00/20|Negro / amarillo flúor|#1a1a1a/#e6f224
