@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T31 Store</title>
-<meta name="claude:search" content="Formulario para pedir las camisetas de trabajo del taller: se escribe para quién es la camiseta y se elige con botones el modelo (Roly Dogo Premium de hombre, Roly Capri de mujer o Fruit of the Loom Super Premium), la talla, los colores del catálogo y el logo. Incluye una pantalla de administración con PIN que junta todos los pedidos por modelo, color y talla, con referencias y códigos de color, para mandarlos al proveedor.">
+<meta name="claude:search" content="T31 Store: tienda interna para pedir ropa de trabajo del taller. Se escribe para quién es el pedido y se eligen con botones la categoría (camisetas, sudaderas y polares, pantalones), el modelo, la talla, los colores del catálogo y el logo. Incluye cuenta atrás hasta el próximo pedido y una pantalla de administración con PIN que junta todo por modelo, color y talla para el proveedor.">
 <meta name="theme-color" content="#1b1d22">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -65,13 +65,16 @@ main{padding:20px 0 40px}
 .chip .q span{width:30px;height:30px;line-height:28px;text-align:center;border-radius:50%;background:var(--soft);font-weight:700}
 .chip .q b{min-width:14px;text-align:center}
 .size .chip{min-width:58px;justify-content:center}
+.cats .chip{font-weight:600}
 .kidl{flex-basis:100%;font-size:13px;color:var(--mute);margin-top:4px}
 .models{display:grid;gap:8px}
-.mcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--card);text-align:left;display:flex;gap:12px;align-items:center;min-height:64px}
+.mcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--card);text-align:left;min-height:64px}
+.mcard .mt{display:flex;gap:12px;align-items:flex-start}.mcard .mt>div{flex:1}
 .mcard .tag{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--sup)}
-.mcard>div:first-child{flex:1}.mcard .side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.mcard .side a{font-size:13px;color:var(--sup);padding:4px 0;white-space:nowrap}.mcard b{display:block;font-size:16px}.mcard span{font-size:13px;color:var(--mute)}
+.mcard b{display:block;font-size:16px}.mcard .mt span:not(.tag){font-size:13px;color:var(--mute)}
 .mcard.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.mcard .ml{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.mcard .ml a{font-size:13px;color:var(--sup);padding:4px 0}
 .logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .lcard{border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;background:var(--card);text-align:center;font-size:14px}
 .lcard .im{height:80px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);padding:6px;border-radius:8px;margin-bottom:6px;font-size:28px;font-weight:800;color:var(--mute)}
@@ -102,17 +105,18 @@ footer{text-align:center;padding:10px 0 30px}footer a{color:var(--mute);font-siz
   <div class="cd hide" id="cd"><div class="cdt" id="cdTxt"></div><div class="cdn" id="cdNum"></div><div class="cds" id="cdSub"></div></div>
   <div class="closed hide" id="cerrado">El pedido está cerrado. Si necesitas algo, habla con el encargado.</div>
   <div class="step">
-    <h2><i>1</i>Camiseta para:</h2>
+    <h2><i>1</i>Pedido para:</h2>
     <input id="nombre" placeholder="Nombre" autocomplete="given-name">
   </div>
   <div class="step" id="form">
-    <h2><i>2</i>Elige la camiseta</h2>
-    <div class="fld" style="margin-top:0"><b>Modelo</b><div class="models" id="fModelo"></div></div>
+    <h2><i>2</i>Elige la prenda</h2>
+    <div class="chips cats" id="fCat"></div>
+    <div class="fld"><b>Modelo</b><div class="models" id="fModelo"></div></div>
     <div id="rest" class="hide">
       <div class="fld"><b>Talla</b><div class="chips size" id="fTalla"></div><div class="hint" id="tallaNota"></div></div>
       <div class="fld"><b>Colores</b><span class="hint">Toca los que quieras. Con + y − eliges cuántas de cada color.</span><div class="chips" id="fColores" style="margin-top:8px"></div></div>
       <div class="fld"><b>Logo</b><div class="logos" id="fLogo"></div></div>
-      <div class="fld"><b>Color del logo</b><div class="chips" id="fLogoCol"></div></div>
+      <div class="fld" id="logoColBox"><b>Color del logo</b><div class="chips" id="fLogoCol"></div></div>
     </div>
     <button class="pri go" id="add">Añadir al pedido</button>
     <div class="err" id="err"></div>
@@ -213,7 +217,7 @@ const ADMIN_PIN = "1234";   // cámbialo
 /* ---------- Catálogo (roly.eu y fruitoftheloom.eu, dic. 2026; tonos orientativos) ---------- */
 const C=s=>s.trim().split('\n').map(l=>{const [code,name,hex]=l.split('|').map(x=>x.trim());return{code,name,hex}});
 const MODELS={
-  dogo:{marca:'Roly',nombre:'Dogo Premium',ref:'CA6502',para:'Hombre · niño',det:'100% algodón, 165 g/m²',alt:'super',url:'https://roly.eu/es/model_CA6502',
+  dogo:{cat:'cam',marca:'Roly',nombre:'Dogo Premium',ref:'CA6502',para:'Hombre · niño',det:'100% algodón, 165 g/m²',alt:'super',bahia:'https://www.uniformesbahia.com/shop?search=CA6502',url:'https://roly.eu/es/model_CA6502',
     tallas:['S','M','L','XL','2XL','3XL','4XL','5XL'],kids:['3/4','5/6','7/8','9/10','11/12'],
     limites:{'4XL':['01','02','55','56','05','58'],'5XL':['01','02']},
     nota:'4XL solo en blanco, negro, marino, verde botella, royal y gris vigoré. 5XL solo en blanco y negro. Las tallas de niño (años) no vienen en todos los colores.',
@@ -249,7 +253,7 @@ const MODELS={
 78|Rosetón|#e0457b
 230|Orquídea|#b07cc6
 71|Púrpura|#5b2a86`)},
-  capri:{marca:'Roly',nombre:'Capri',ref:'CA6683',para:'Mujer',det:'Entallada, 100% algodón, 170 g/m²',url:'https://roly.eu/es/model_CA6683',
+  capri:{cat:'cam',marca:'Roly',nombre:'Capri',ref:'CA6683',para:'Mujer',det:'Entallada, 100% algodón, 170 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=CA6683',url:'https://roly.eu/es/model_CA6683',
     tallas:['S','M','L','XL','2XL','3XL'],
     colores:C(`01|Blanco|#ffffff
 132|Blanco vintage|#f3eee2
@@ -292,7 +296,7 @@ const MODELS={
 |Lavanda|#b9a7d6
 71|Púrpura|#5b2a86
 |Iris púrpura|#6b4c9a`)},
-  super:{marca:'Fruit of the Loom',nombre:'Super Premium T',ref:'61-044',para:'Hombre',det:'100% algodón, 190–205 g/m²',alt:'dogo',url:'https://www.fruitoftheloom.eu/p/super-premium-t/0610440',
+  super:{cat:'cam',marca:'Fruit of the Loom',nombre:'Super Premium T',ref:'61-044',para:'Hombre',det:'100% algodón, 190–205 g/m²',alt:'dogo',bahia:'https://www.uniformesbahia.com/shop?search=Super%20Premium',url:'https://www.fruitoftheloom.eu/p/super-premium-t/0610440',
     tallas:['S','M','L','XL','2XL','3XL','4XL','5XL'],
     colores:C(`30|Blanco|#ffffff
 36|Negro|#1a1a1a
@@ -310,8 +314,158 @@ AZ|Marino oscuro|#141b2d
 3M|Caqui|#b8a77e
 CQ|Chocolate|#4e342e
 59|Oliva clásico|#5a5a3a
-38|Verde botella|#1b4d3e`)}
+38|Verde botella|#1b4d3e`)},
+  stafford:{cat:'cam',marca:'Roly',nombre:'Stafford',ref:'CA6681',para:'Hombre · niño',det:'100% algodón, 190 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=CA6681',url:'https://roly.eu/es/model_CA6681',
+    tallas:['S','M','L','XL','2XL','3XL','4XL','5XL'],kids:['3/4','5/6','7/8','9/10','11/12'],
+    nota:'4XL y 5XL solo en algunos colores (blanco, negro, marino…). Las tallas de niño no vienen en todos los colores.',
+    colores:C(`01|Blanco|#ffffff
+132|Blanco vintage|#f3eee2
+02|Negro|#1a1a1a
+58|Gris vigoré|#a7a9ac
+108|Gris piedra|#b9b4a8
+46|Plomo oscuro|#4b4f54
+55|Marino|#1f2a44
+05|Royal|#1f4fa8
+86|Azul denim|#4a6d8c
+126|Azul lavado|#7d9cb8
+|Azul dusty|#7f95a8
+|Azul zen|#6fa3b5
+|Azul riviera|#2e6fa3
+430|Azul lago|#3d7d9a
+10|Celeste|#8ec5ea
+12|Turquesa|#00a3ad
+|Ópalo|#a9d3cf
+57|Granate|#7a1f2e
+60|Rojo|#c62828
+|Rojo crisantemo|#a8323e
+120|Coral|#f27a6a
+31|Naranja|#ef6c00
+|Naranja greek|#d9772e
+|Naranja clay|#c4704f
+03|Amarillo|#f6d32d
+07|Arena|#d8c8a8
+|Angora|#ece4d2
+08|Moca|#8b6b55
+56|Verde botella|#1b4d3e
+15|Verde militar|#5b5e3a
+20|Verde kelly|#1e9b4f
+83|Verde grass|#4caf50
+114|Verde oasis|#5e9e8a
+152|Verde aventura|#3e5b4a
+|Verde mist|#a9bfae
+|Verde laurel|#6f7d55
+48|Rosa claro|#f4b6c8
+78|Rosetón|#e0457b
+|Lavanda|#b9a7d6
+71|Púrpura|#5b2a86
+711|Iris púrpura|#6b4c9a`)},
+  batian:{cat:'sud',marca:'Roly',nombre:'Batian',ref:'SU1071',para:'Unisex',det:'Sudadera cuello redondo, felpa perchada 300 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=SU1071',url:'https://roly.eu/es/model_SU1071',
+    tallas:['XS','S','M','L','XL','2XL','3XL'],
+    colores:C(`01|Blanco|#ffffff
+02|Negro|#1a1a1a
+58|Gris vigoré|#a7a9ac
+55|Marino|#1f2a44
+05|Royal|#1f4fa8
+60|Rojo|#c62828
+48|Rosa claro|#f4b6c8`)},
+  fuji:{cat:'sud',marca:'Roly',nombre:'Fuji',ref:'SU1105',para:'Unisex',det:'Sudadera con capucha y cremallera, 280 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=SU1105',url:'https://roly.eu/es/model_SU1105',
+    tallas:['S','M','L','XL','2XL','3XL'],
+    colores:C(`02|Negro|#1a1a1a
+55|Marino|#1f2a44
+02221|Negro / amarillo flúor|#1a1a1a/#e6f224
+02223|Negro / naranja flúor|#1a1a1a/#ff6a13
+05221|Royal / amarillo flúor|#1f4fa8/#e6f224
+58221|Gris / amarillo flúor|#a7a9ac/#e6f224
+58223|Gris / naranja flúor|#a7a9ac/#ff6a13`)},
+  ulan:{cat:'sud',marca:'Roly',nombre:'Ulan',ref:'CQ6439',para:'Unisex · niño',det:'Sudadera con cremallera y cuello alto, 280 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=CQ6439',url:'https://roly.eu/es/model_CQ6439',
+    tallas:['XS','S','M','L','XL','2XL','3XL'],kids:['3/4','5/6','7/8','9/10','11/12'],
+    colores:C(`01|Blanco|#ffffff
+02|Negro|#1a1a1a
+58|Gris vigoré|#a7a9ac
+55|Marino|#1f2a44
+05|Royal|#1f4fa8
+57|Granate|#7a1f2e
+60|Rojo|#c62828
+56|Verde botella|#1b4d3e`)},
+  luciane:{cat:'sud',marca:'Roly',nombre:'Luciane',ref:'SM1195',para:'Hombre',det:'Polar con cremallera, 300 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=SM1195',url:'https://roly.eu/es/model_SM1195',
+    tallas:['S','M','L','XL','2XL','3XL'],
+    colores:C(`02|Negro|#1a1a1a
+55|Marino|#1f2a44
+57|Granate|#7a1f2e`)},
+  vel103002s:{cat:'pan',marca:'Velilla',nombre:'Pantalón multibolsillos stretch',ref:'103002S',para:'Unisex',det:'Elástico, 6 bolsillos, 240 g/m²',bahia:'https://www.uniformesbahia.com/shop/pantalon-de-trabajo-multibolsillos-elastico-velilla-103002s-3612',logoOpt:true,
+    tallas:['34','36','38','40','42','44','46','48','50','52','54','56','58','60','62','64'],
+    nota:'Talla europea de pantalón. Mira la guía de tallas si tienes dudas.',
+    colores:C(`00|Negro|#1a1a1a
+08|Gris|#6e7277
+01|Azul marino|#1f2a44
+61|Azul navy|#24304d
+09|Azulina|#2e5fa8
+46|Beige arena|#c9b48f
+07|Blanco|#ffffff
+03|Verde caza|#3d4a33
+12|Rojo|#c62828`)},
+  vel103004:{cat:'pan',marca:'Velilla',nombre:'Pantalón bicolor Total Match',ref:'103004',para:'Unisex',det:'Multibolsillos, sarga 200 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=103004',logoOpt:true,
+    tallas:['34','36','38','40','42','44','46','48','50','52','54','56','58','60'],
+    nota:'Talla europea de pantalón.',
+    colores:C(`00/12|Negro / rojo|#1a1a1a/#c62828
+00/05|Negro / celeste|#1a1a1a/#8ec5ea
+00/16|Negro / naranja|#1a1a1a/#ef6c00
+00/25|Negro / verde lima|#1a1a1a/#9ccc3c
+01/12|Marino / rojo|#1f2a44/#c62828
+61/05|Navy / celeste|#24304d/#8ec5ea
+01/16|Marino / naranja|#1f2a44/#ef6c00
+01/25|Marino / verde lima|#1f2a44/#9ccc3c
+08/12|Gris / rojo|#6e7277/#c62828
+08/05|Gris / celeste|#6e7277/#8ec5ea
+08/16|Gris / naranja|#6e7277/#ef6c00
+08/25|Gris / verde lima|#6e7277/#9ccc3c`)},
+  vel103008s:{cat:'pan',marca:'Velilla',nombre:'Pantalón stretch bicolor flúor',ref:'103008S',para:'Unisex',det:'Elástico, 6 bolsillos, 240 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=103008S',logoOpt:true,
+    tallas:['34','36','38','40','42','44','46','48','50','52','54','56','58','60'],
+    nota:'Talla europea de pantalón.',
+    colores:C(`00/20|Negro / amarillo flúor|#1a1a1a/#e6f224
+00/19|Negro / naranja flúor|#1a1a1a/#ff6a13
+08/20|Gris / amarillo flúor|#6e7277/#e6f224
+08/19|Gris / naranja flúor|#6e7277/#ff6a13
+01/20|Marino / amarillo flúor|#1f2a44/#e6f224
+01/19|Marino / naranja flúor|#1f2a44/#ff6a13`)},
+  vel103007:{cat:'pan',marca:'Velilla',nombre:'Bermuda bicolor Total Match',ref:'103007',para:'Unisex',det:'Pantalón corto, 6 bolsillos, 200 g/m²',bahia:'https://www.uniformesbahia.com/shop/pantalon-corto-total-match-velilla-103007-3617',logoOpt:true,
+    tallas:['34','36','38','40','42','44','46','48','50','52','54','56','58','60'],
+    nota:'Talla europea de pantalón.',
+    colores:C(`00/17|Negro / amarillo|#1a1a1a/#f6d32d
+00/05|Negro / celeste|#1a1a1a/#8ec5ea
+00/16|Negro / naranja|#1a1a1a/#ef6c00
+00/12|Negro / rojo|#1a1a1a/#c62828
+00/25|Negro / verde lima|#1a1a1a/#9ccc3c
+08/17|Gris / amarillo|#6e7277/#f6d32d
+08/05|Gris / celeste|#6e7277/#8ec5ea
+08/16|Gris / naranja|#6e7277/#ef6c00
+08/12|Gris / rojo|#6e7277/#c62828
+08/25|Gris / verde lima|#6e7277/#9ccc3c
+01/17|Marino / amarillo|#1f2a44/#f6d32d
+01/05|Marino / celeste|#1f2a44/#8ec5ea
+01/16|Marino / naranja|#1f2a44/#ef6c00
+01/12|Marino / rojo|#1f2a44/#c62828
+01/25|Marino / verde lima|#1f2a44/#9ccc3c`)},
+  vel103009s:{cat:'pan',marca:'Velilla',nombre:'Bermuda stretch multibolsillos',ref:'103009S',para:'Unisex',det:'Pantalón corto elástico, 6 bolsillos, 240 g/m²',url:'https://www.velilla-group.com/es/bermuda-stretch-103009s',bahia:'https://www.uniformesbahia.com/shop?search=103009S',logoOpt:true,
+    tallas:['34','36','38','40','42','44','46','48','50','52','54','56','58','60'],
+    nota:'Talla europea de pantalón.',
+    colores:C(`00|Negro|#1a1a1a
+08|Gris|#6e7277
+61|Azul navy|#24304d
+46|Beige arena|#c9b48f
+07|Blanco|#ffffff`)},
+  vel103010s:{cat:'pan',marca:'Velilla',nombre:'Bermuda stretch bicolor flúor',ref:'103010S',para:'Unisex',det:'Pantalón corto elástico, 6 bolsillos, 240 g/m²',bahia:'https://www.uniformesbahia.com/shop?search=103010S',logoOpt:true,
+    tallas:['34','36','38','40','42','44','46','48','50','52','54','56','58','60'],
+    nota:'Talla europea de pantalón.',
+    colores:C(`00/20|Negro / amarillo flúor|#1a1a1a/#e6f224
+00/19|Negro / naranja flúor|#1a1a1a/#ff6a13
+08/20|Gris / amarillo flúor|#6e7277/#e6f224
+08/19|Gris / naranja flúor|#6e7277/#ff6a13
+01/20|Marino / amarillo flúor|#1f2a44/#e6f224
+01/19|Marino / naranja flúor|#1f2a44/#ff6a13`)}
 };
+const CATS={cam:'Camisetas',sud:'Sudaderas y polares',pan:'Pantalones'};
+const swBg=h=>{h=String(h||'#ccc');if(h.includes('/')){const [a,b]=h.split('/');return `linear-gradient(135deg,${a} 50%,${b} 50%)`}return h};
 const DEF={titulo:'',abierto:true,cierre:'',auto:true,logos:[{name:'Taller 31',img:'logos/t31.svg'},{name:'Powered by Taller 31',img:'logos/t31-powered.svg'},{name:'UMA Racing Team',img:'logos/umart.svg'}],logoCol:['Blanco','Negro'],colores:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -350,7 +504,7 @@ async function initDB(){
 }
 
 /* ---------- Formulario ---------- */
-const F={modelo:'',talla:'',colores:[],logo:'',logoCol:''};
+const F={cat:'cam',modelo:'',talla:'',colores:[],logo:'',logoCol:''};
 $('nombre').value=ls.get('cam.nombre')||'';
 $('nombre').addEventListener('input',e=>{ls.set('cam.nombre',e.target.value.trim());renderMine()});
 const isKid=(m,t)=>!!MODELS[m]?.kids?.includes(t);
@@ -379,17 +533,22 @@ function renderForm(){
   $('cerrado').classList.toggle('hide',abierto());
   $('form').classList.toggle('hide',!abierto());
   renderCD();
-  $('fModelo').innerHTML=Object.entries(MODELS).map(([k,m])=>`<div class="mcard${F.modelo===k?' on':''}" role="button" tabindex="0" data-v="${k}"><div><b>${esc(m.marca)} ${esc(m.nombre)}</b><span>${esc(m.ref)} · ${esc(m.det)}</span></div><div class="side"><span class="tag">${esc(m.para)}</span><a href="${esc(m.url)}" target="_blank" rel="noopener">Tallas y colores ↗</a></div></div>`).join('');
+  $('fCat').innerHTML=Object.entries(CATS).map(([k,v])=>`<span class="chip${F.cat===k?' on':''}" role="button" tabindex="0" data-v="${k}">${esc(v)}</span>`).join('');
+  $('fModelo').innerHTML=Object.entries(MODELS).filter(([k,m])=>m.cat===F.cat).map(([k,m])=>`<div class="mcard${F.modelo===k?' on':''}" role="button" tabindex="0" data-v="${k}"><div class="mt"><div><b>${esc(m.marca)} ${esc(m.nombre)}</b><span>${esc(m.ref)} · ${esc(m.det)}</span></div><span class="tag">${esc(m.para)}</span></div><div class="ml">${m.bahia?`<a href="${esc(m.bahia)}" target="_blank" rel="noopener">Uniformes Bahía (precio) ↗</a>`:''}${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">Web de ${esc(m.marca)} ↗</a>`:''}</div></div>`).join('');
   const M=MODELS[F.modelo];$('rest').classList.toggle('hide',!M);if(!M)return;
   const tc=t=>`<span class="chip${F.talla===t?' on':''}" role="button" tabindex="0" data-v="${esc(t)}">${esc(t)}</span>`;
   $('fTalla').innerHTML=M.tallas.map(tc).join('')+(M.kids?`<span class="kidl">Niño (años)</span>`+M.kids.map(tc).join(''):'');
   $('tallaNota').textContent=M.nota||'';
-  $('fColores').innerHTML=colsOf(F.modelo).map(c=>{const s=F.colores.find(x=>x.c===c.name),ok=allowed(F.modelo,F.talla,c.code,c.name);return `<span class="chip${s?' on':''}${ok?'':' off'}" role="button" tabindex="0" data-v="${esc(c.name)}"${ok?'':' aria-disabled="true" title="No hay en esta talla"'}><i class="sw" style="background:${esc(c.hex)}"></i>${esc(c.name)}<span class="q"><span data-q="-1">−</span><b>${s?s.n:1}</b><span data-q="1">+</span></span></span>`}).join('');
-  $('fLogo').innerHTML=CFG.logos.map((l,i)=>`<div class="lcard${F.logo===l.name?' on':''}" role="button" tabindex="0" data-v="${esc(l.name)}"><div class="im">${l.img?`<img src="${esc(l.img)}" alt="">`:i+1}</div>${esc(l.name)}</div>`).join('');
+  $('fColores').innerHTML=colsOf(F.modelo).map(c=>{const s=F.colores.find(x=>x.c===c.name),ok=allowed(F.modelo,F.talla,c.code,c.name);return `<span class="chip${s?' on':''}${ok?'':' off'}" role="button" tabindex="0" data-v="${esc(c.name)}"${ok?'':' aria-disabled="true" title="No hay en esta talla"'}><i class="sw" style="background:${esc(swBg(c.hex))}"></i>${esc(c.name)}<span class="q"><span data-q="-1">−</span><b>${s?s.n:1}</b><span data-q="1">+</span></span></span>`}).join('');
+  const LG=CFG.logos.concat(M.logoOpt?[{name:'Sin logo',img:'',none:true}]:[]);
+  if(F.logo==='Sin logo'&&!M.logoOpt)F.logo='';
+  $('fLogo').innerHTML=LG.map((l,i)=>`<div class="lcard${F.logo===l.name?' on':''}" role="button" tabindex="0" data-v="${esc(l.name)}"><div class="im">${l.img?`<img src="${esc(l.img)}" alt="">`:l.none?'—':i+1}</div>${esc(l.name)}</div>`).join('');
+  $('logoColBox').classList.toggle('hide',F.logo==='Sin logo');
   $('fLogoCol').innerHTML=CFG.logoCol.map(c=>`<span class="chip${F.logoCol===c?' on':''}" role="button" tabindex="0" data-v="${esc(c)}">${esc(c)}</span>`).join('');
   if(!F.logo&&CFG.logos.length===1)F.logo=CFG.logos[0].name;
 }
 function pick(id,key,after){$(id).addEventListener('click',e=>{if(e.target.closest('a'))return;const el=e.target.closest('[data-v]');if(!el)return;F[key]=F[key]===el.dataset.v?'':el.dataset.v;after&&after();$('err').textContent='';renderForm()})}
+$('fCat').addEventListener('click',e=>{const el=e.target.closest('[data-v]');if(!el||el.dataset.v===F.cat)return;F.cat=el.dataset.v;F.modelo='';F.talla='';F.colores=[];$('err').textContent='';renderForm()});
 pick('fModelo','modelo',()=>{const M=MODELS[F.modelo];if(!M)return;if(!M.tallas.includes(F.talla))F.talla='';const names=colsOf(F.modelo).map(c=>c.name);F.colores=F.colores.filter(c=>names.includes(c.c))});
 pick('fTalla','talla',()=>{const lost=F.colores.filter(c=>!allowed(F.modelo,F.talla,colInfo(F.modelo,c.c).code,c.c));if(lost.length){F.colores=F.colores.filter(c=>!lost.includes(c));toast(`En ${F.talla} no hay: ${lost.map(c=>c.c.toLowerCase()).join(', ')}`)}});
 pick('fLogo','logo');pick('fLogoCol','logoCol');
@@ -400,11 +559,11 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 $('add').onclick=async()=>{
   if(!abierto()){renderForm();return}
   const nombre=$('nombre').value.trim();
-  const falta=[!nombre&&'para quién es',!F.modelo&&'el modelo',!F.talla&&'la talla',!F.colores.length&&'algún color',CFG.logos.length&&!F.logo&&'el logo',CFG.logoCol.length&&!F.logoCol&&'el color del logo'].filter(Boolean);
+  const falta=[!nombre&&'para quién es',!F.modelo&&'el modelo',!F.talla&&'la talla',!F.colores.length&&'algún color',CFG.logos.length&&!F.logo&&'el logo',CFG.logoCol.length&&F.logo!=='Sin logo'&&!F.logoCol&&'el color del logo'].filter(Boolean);
   if(falta.length){$('err').textContent='Falta: '+falta.join(', ')+'.';if(!nombre)$('nombre').focus();return}
   $('add').disabled=true;
-  try{await DB.add({nombre,modelo:F.modelo,talla:F.talla,colores:F.colores.map(c=>({c:c.c,n:c.n,code:colInfo(F.modelo,c.c).code||''})),logo:F.logo,logoCol:F.logoCol,fecha:Date.now()});
-    const n=F.colores.reduce((a,c)=>a+c.n,0);toast(`Añadido: ${n} camiseta${n>1?'s':''} talla ${F.talla}`);
+  try{await DB.add({nombre,modelo:F.modelo,talla:F.talla,colores:F.colores.map(c=>({c:c.c,n:c.n,code:colInfo(F.modelo,c.c).code||''})),logo:F.logo,logoCol:F.logo==='Sin logo'?'':F.logoCol,fecha:Date.now()});
+    const n=F.colores.reduce((a,c)=>a+c.n,0);toast(`Añadido: ${n} prenda${n>1?'s':''} talla ${F.talla}`);
     F.colores=[];F.talla='';renderForm();}
   catch(e){$('err').textContent='No se pudo guardar. Comprueba la conexión.'}
   $('add').disabled=false;
@@ -414,8 +573,8 @@ const qty=p=>p.colores.reduce((a,c)=>a+c.n,0);
 function renderMine(){
   const raw=$('nombre').value.trim(),me=norm(raw);const mine=me?PED.filter(p=>norm(p.nombre)===me).sort((a,b)=>a.fecha-b.fecha):[];
   $('mineTitle').textContent=raw?'Pedido de '+raw:'Pedido';
-  $('mine').innerHTML=mine.length?mine.map(p=>{const M=MODELS[p.modelo];return `<li><div><b>${esc(M?M.marca+' '+M.nombre:p.modelo)} · talla ${esc(p.talla)}</b><small>${esc(desc(p))} · ${esc(p.logo)}${p.logoCol?' '+esc(p.logoCol.toLowerCase()):''}${p.alt?' · vale la otra marca':''}</small></div><button class="del" data-id="${esc(p.id)}">Quitar</button></li>`}).join('')+`<li><div><b>Total: ${mine.reduce((a,p)=>a+qty(p),0)} camisetas</b><small>Ya está enviado, no hay que hacer nada más.</small></div></li>`
-    :`<li class="hint">${me?'Aún no hay nada pedido para '+esc(raw)+'.':'Escribe arriba para quién es la camiseta.'}</li>`;
+  $('mine').innerHTML=mine.length?mine.map(p=>{const M=MODELS[p.modelo];return `<li><div><b>${esc(M?M.marca+' '+M.nombre:p.modelo)} · talla ${esc(p.talla)}</b><small>${esc(desc(p))} · ${esc(p.logo)}${p.logoCol?' '+esc(p.logoCol.toLowerCase()):''}${p.alt?' · vale la otra marca':''}</small></div><button class="del" data-id="${esc(p.id)}">Quitar</button></li>`}).join('')+`<li><div><b>Total: ${mine.reduce((a,p)=>a+qty(p),0)} prendas</b><small>Ya está enviado, no hay que hacer nada más.</small></div></li>`
+    :`<li class="hint">${me?'Aún no hay nada pedido para '+esc(raw)+'.':'Escribe arriba para quién es el pedido.'}</li>`;
 }
 function arm(btn,label,fn){if(!btn.classList.contains('armed')){btn.classList.add('armed');btn.dataset.l=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.isConnected){btn.classList.remove('armed');btn.textContent=btn.dataset.l}},3000);return}fn()}
 $('mine').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)arm(b,'¿Seguro?',()=>DB.del(b.dataset.id))});
@@ -426,16 +585,16 @@ $('pinOk').onclick=()=>{if($('pin').value===ADMIN_PIN){admin=true;try{sessionSto
 $('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('pinOk').click()});
 document.querySelector('.atabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('.atabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['t-res','t-per','t-cfg'].forEach(i=>$(i).classList.toggle('hide',i!==t))});
 const ORDER=['3/4','5/6','7/8','9/10','11/12','XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
-const tsort=a=>a.sort((x,y)=>{const i=ORDER.indexOf(x),j=ORDER.indexOf(y);return(i<0?99:i)-(j<0?99:j)});
+const tsort=a=>a.sort((x,y)=>{const nx=/^\d+$/.test(x),ny=/^\d+$/.test(y);if(nx&&ny)return x-y;if(nx!==ny)return nx?1:-1;const i=ORDER.indexOf(x),j=ORDER.indexOf(y);return(i<0?99:i)-(j<0?99:j)});
 function agg(){const out={};for(const p of PED)for(const c of p.colores){const m=out[p.modelo]??={};const k=c.c+'|'+p.logo+'|'+p.logoCol;const r=m[k]??={color:c.c,code:c.code||colInfo(p.modelo,c.c).code,logo:p.logo,logoCol:p.logoCol,t:{}};r.t[p.talla]=(r.t[p.talla]||0)+c.n}return out}
 const cname=r=>(r.code?r.code+' ':'')+r.color;
 function renderAdmin(){
   const A=agg(),keys=Object.keys(MODELS).filter(k=>A[k]).concat(Object.keys(A).filter(k=>!MODELS[k])),total=PED.reduce((a,p)=>a+qty(p),0);
   const gente=new Set(PED.map(p=>norm(p.nombre))).size;
-  $('kpis').innerHTML=`<div><b>${total}</b><span>camisetas</span></div><div><b style="color:var(--sup)">${gente}</b><span>personas</span></div>`;
+  $('kpis').innerHTML=`<div><b>${total}</b><span>prendas</span></div><div><b style="color:var(--sup)">${gente}</b><span>personas</span></div>`;
   $('sum').innerHTML=keys.length?keys.map(k=>{const rows=Object.values(A[k]).sort((a,b)=>a.color.localeCompare(b.color,'es'));const ts=tsort([...new Set(rows.flatMap(r=>Object.keys(r.t)))]);const sub=rows.reduce((a,r)=>a+Object.values(r.t).reduce((x,y)=>x+y,0),0);
-    return `<div class="model"><h3>${esc(mLabel(k))}<small>${sub} uds.</small></h3><div class="scroll"><table><thead><tr><th>Color · logo</th>${ts.map(t=>`<th>${esc(t)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows.map(r=>`<tr><td><i class="dot" style="background:${esc(colInfo(k,r.color).hex)}"></i>${esc(cname(r))} <span class="hint">· ${esc(r.logo)} ${esc((r.logoCol||'').toLowerCase())}</span></td>${ts.map(t=>r.t[t]?`<td>${r.t[t]}</td>`:'<td class="z">·</td>').join('')}<td><b>${Object.values(r.t).reduce((x,y)=>x+y,0)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${ts.map(t=>`<td>${rows.reduce((a,r)=>a+(r.t[t]||0),0)}</td>`).join('')}<td>${sub}</td></tr></tfoot></table></div></div>`}).join(''):'<p class="hint">Todavía no ha pedido nadie.</p>';
-  let t=`PEDIDO CAMISETAS TALLER${CFG.titulo?' – '+CFG.titulo:''}\nTotal: ${total} camisetas\n`;
+    return `<div class="model"><h3>${esc(mLabel(k))}<small>${sub} uds.</small></h3><div class="scroll"><table><thead><tr><th>Color · logo</th>${ts.map(t=>`<th>${esc(t)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows.map(r=>`<tr><td><i class="dot" style="background:${esc(swBg(colInfo(k,r.color).hex))}"></i>${esc(cname(r))} <span class="hint">· ${esc(r.logo)} ${esc((r.logoCol||'').toLowerCase())}</span></td>${ts.map(t=>r.t[t]?`<td>${r.t[t]}</td>`:'<td class="z">·</td>').join('')}<td><b>${Object.values(r.t).reduce((x,y)=>x+y,0)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${ts.map(t=>`<td>${rows.reduce((a,r)=>a+(r.t[t]||0),0)}</td>`).join('')}<td>${sub}</td></tr></tfoot></table></div></div>`}).join(''):'<p class="hint">Todavía no ha pedido nadie.</p>';
+  let t=`PEDIDO T31 STORE${CFG.titulo?' – '+CFG.titulo:''}\nTotal: ${total} prendas\n`;
   for(const k of keys){t+=`\n${mLabel(k).toUpperCase()}\n`;for(const r of Object.values(A[k]).sort((a,b)=>a.color.localeCompare(b.color,'es')))t+=`- ${cname(r)} (${r.logo}${r.logoCol?', logo '+r.logoCol.toLowerCase():''}): ${tsort(Object.keys(r.t)).map(x=>x+' x'+r.t[x]).join(', ')}\n`}
   const alt=PED.filter(p=>p.alt).map(p=>`${p.nombre} (${MODELS[p.modelo]?.nombre||p.modelo} ${p.talla})`);
   if(alt.length)t+=`\nSi algún color no está en Dogo Premium o en Super Premium, servir en el otro modelo: ${alt.join('; ')}.\n`;
@@ -452,7 +611,7 @@ let LOGOS=[];
 const colText=m=>colsOf(m).map(c=>`${c.name}${c.code?' ('+c.code+')':''} ${c.hex}${c.kid?' niño':''}`).join('\n');
 function renderCfg(){
   $('cTitulo').value=CFG.titulo||'';$('cAbierto').checked=CFG.abierto!==false;$('cCierre').value=CFG.cierre||'';$('cAuto').checked=CFG.auto!==false;$('cLogoCol').value=CFG.logoCol.join('\n');
-  $('cMods').innerHTML=Object.entries(MODELS).map(([k,m])=>`<div><h3>${esc(m.marca)} ${esc(m.nombre)} <span class="hint">${esc(m.para)}</span></h3><textarea id="cc-${k}"></textarea></div>`).join('');
+  $('cMods').innerHTML=Object.entries(MODELS).map(([k,m])=>`<div><h3>${esc(m.marca)} ${esc(m.nombre)} <span class="hint">${esc(CATS[m.cat]||'')} · ${esc(m.para)}</span></h3><textarea id="cc-${k}"></textarea></div>`).join('');
   for(const k in MODELS)$('cc-'+k).value=colText(k);
   LOGOS=JSON.parse(JSON.stringify(CFG.logos));renderLogos();
 }
@@ -461,7 +620,7 @@ $('cLogos').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null){
 async function shrink(file){if(/svg/.test(file.type)){const t=await file.text();if(t.length<300000)return 'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(t)))}const bmp=await createImageBitmap(file);const k=Math.min(1,240/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/png')}
 $('nlAdd').onclick=async()=>{const name=$('nlName').value.trim();if(!name){$('cfgMsg').textContent='Ponle nombre al logo.';return}let img='';const f=$('nlImg').files[0];if(f){try{img=await shrink(f)}catch(e){$('cfgMsg').textContent='No se pudo leer la imagen.'}}LOGOS.push({name,img});$('nlName').value='';$('nlImg').value='';renderLogos();$('cfgMsg').textContent='Pulsa «Guardar ajustes» para aplicar.'};
 const lines=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
-const parseCol=l=>{const kid=/\s+ni[ñn]o\s*$/i.test(l);l=l.replace(/\s+ni[ñn]o\s*$/i,'');const m=l.match(/^(.*?)\s*(?:\(([^)]*)\))?\s*(#[0-9a-f]{3,6})?$/i);const o={name:m[1].trim(),code:(m[2]||'').trim(),hex:m[3]||'#cccccc'};if(kid)o.kid=true;return o};
+const parseCol=l=>{const kid=/\s+ni[ñn]o\s*$/i.test(l);l=l.replace(/\s+ni[ñn]o\s*$/i,'');const m=l.match(/^(.*?)\s*(?:\(([^)]*)\))?\s*(#[0-9a-f]{3,6}(?:\/#[0-9a-f]{3,6})?)?$/i);const o={name:m[1].trim(),code:(m[2]||'').trim(),hex:m[3]||'#cccccc'};if(kid)o.kid=true;return o};
 async function saveCfg(colores){
   try{await DB.saveCfg({titulo:$('cTitulo').value.trim(),abierto:$('cAbierto').checked,cierre:$('cCierre').value,auto:$('cAuto').checked,logos:LOGOS,logoCol:lines('cLogoCol'),colores});$('cfgMsg').textContent='Ajustes guardados.'}catch(e){$('cfgMsg').textContent='Error al guardar: '+e.message}}
 $('saveCfg').onclick=()=>{const colores={};for(const k in MODELS)colores[k]=lines('cc-'+k).map(parseCol).filter(c=>c.name);saveCfg(colores)};
