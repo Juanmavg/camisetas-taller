@@ -84,6 +84,12 @@ main{padding:20px 0 40px}
 .mine li div{flex:1}.mine small{color:var(--mute);display:block}
 .del{border-color:transparent;background:transparent;color:var(--mute)}
 .del.armed{background:var(--acc);border-color:var(--acc);color:#fff}
+.cd{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.cdt{font-size:15px;color:var(--mute)}.cds{font-size:14px;color:var(--mute)}
+.cdn{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0}
+.cdn div{text-align:center;min-width:56px}.cdn b{display:block;font-stretch:78%;font-weight:800;font-size:clamp(34px,9vw,46px);line-height:1;color:var(--acc);font-variant-numeric:tabular-nums}
+.cdn span{font-size:12px;color:var(--mute)}
+.cd.urg{border-left-color:#f4c20d}.cd.end .cdn b{color:var(--mute)}
 .closed{background:var(--soft);border-radius:12px;padding:14px;margin-bottom:16px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sup);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
@@ -91,6 +97,7 @@ footer{text-align:center;padding:10px 0 30px}footer a{color:var(--mute);font-siz
 </style>
 <main>
 <section class="wrap" id="v-pedir">
+  <div class="cd hide" id="cd"><div class="cdt" id="cdTxt"></div><div class="cdn" id="cdNum"></div><div class="cds" id="cdSub"></div></div>
   <div class="closed hide" id="cerrado">El pedido está cerrado. Si necesitas algo, habla con el encargado.</div>
   <div class="step">
     <h2><i>1</i>Camiseta para:</h2>
@@ -104,7 +111,6 @@ footer{text-align:center;padding:10px 0 30px}footer a{color:var(--mute);font-siz
       <div class="fld"><b>Colores</b><span class="hint">Toca los que quieras. Con + y − eliges cuántas de cada color.</span><div class="chips" id="fColores" style="margin-top:8px"></div></div>
       <div class="fld"><b>Logo</b><div class="logos" id="fLogo"></div></div>
       <div class="fld"><b>Color del logo</b><div class="chips" id="fLogoCol"></div></div>
-      <label class="check" id="altBox"><input type="checkbox" id="fAlt" checked> <span id="altTxt"></span></label>
     </div>
     <button class="pri go" id="add">Añadir al pedido</button>
     <div class="err" id="err"></div>
@@ -169,6 +175,8 @@ pre{background:var(--card);border:1px solid var(--line);border-radius:12px;paddi
         <div><h3>Pedido</h3>
           <label class="hint">Nombre del pedido</label><input id="cTitulo" placeholder="p. ej. Invierno 2026">
           <label class="check"><input type="checkbox" id="cAbierto"> Pedido abierto (la gente puede pedir)</label>
+          <label class="hint" style="display:block;margin-top:14px">Fecha y hora en que se hace el pedido a Bahía (cuenta atrás)</label><input type="datetime-local" id="cCierre">
+          <label class="check"><input type="checkbox" id="cAuto"> Cerrar el pedido automáticamente al llegar esa fecha</label>
         </div>
         <div><h3>Logos</h3><div id="cLogos"></div>
           <div class="row" style="margin-top:10px"><input id="nlName" placeholder="Nombre del logo" style="flex:1 1 140px"><label class="hint" style="flex:1 1 140px">Imagen (opcional)<input type="file" id="nlImg" accept="image/*"></label><button id="nlAdd">Añadir logo</button></div>
@@ -302,7 +310,7 @@ CQ|Chocolate|#4e342e
 59|Oliva clásico|#5a5a3a
 38|Verde botella|#1b4d3e`)}
 };
-const DEF={titulo:'',abierto:true,logos:[{name:'Taller 31',img:'logos/t31.svg'},{name:'Powered by Taller 31',img:'logos/t31-powered.svg'},{name:'UMA Racing Team',img:'logos/umart.svg'}],logoCol:['Blanco','Negro'],colores:{}};
+const DEF={titulo:'',abierto:true,cierre:'',auto:true,logos:[{name:'Taller 31',img:'logos/t31.svg'},{name:'Powered by Taller 31',img:'logos/t31-powered.svg'},{name:'UMA Racing Team',img:'logos/umart.svg'}],logoCol:['Blanco','Negro'],colores:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
@@ -346,10 +354,29 @@ $('nombre').addEventListener('input',e=>{ls.set('cam.nombre',e.target.value.trim
 const isKid=(m,t)=>!!MODELS[m]?.kids?.includes(t);
 const allowed=(m,talla,code,name)=>{const L=MODELS[m]?.limites?.[talla];if(L&&!L.includes(code))return false;
   if(isKid(m,talla)){const cs=colsOf(m);if(cs.some(c=>c.kid))return !!(cs.find(c=>c.name===name)||{}).kid}return true};
+const vencido=()=>{const d=CFG.cierre?new Date(CFG.cierre):null;return d&&!isNaN(d)&&Date.now()>=d.getTime()};
+const abierto=()=>CFG.abierto!==false&&!(CFG.auto!==false&&vencido());
+const FMT=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+let wasOpen=null;
+function renderCD(){
+  const el=$('cd'),d=CFG.cierre?new Date(CFG.cierre):null;
+  if(!d||isNaN(d)){el.classList.add('hide');return}
+  el.classList.remove('hide');
+  const ms=d.getTime()-Date.now();
+  el.classList.toggle('end',ms<=0);el.classList.toggle('urg',ms>0&&ms<86400000);
+  if(ms<=0){$('cdTxt').textContent='El plazo para este pedido ha terminado';$('cdNum').innerHTML='';$('cdSub').textContent='Se cerró el '+FMT.format(d)+'.'}
+  else{const t=Math.floor(ms/1000),D=Math.floor(t/86400),H=Math.floor(t%86400/3600),M=Math.floor(t%3600/60),S=t%60;
+    $('cdTxt').textContent='El próximo pedido a Uniformes Bahía se hace en';
+    $('cdNum').innerHTML=[[D,'días'],[H,'horas'],[M,'min'],[S,'seg']].map(([v,l])=>`<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`).join('');
+    $('cdSub').textContent='Hasta el '+FMT.format(d)+'. Pide antes de esa hora.'}
+  const o=abierto(),ch=wasOpen!==null&&o!==wasOpen;wasOpen=o;if(ch)renderForm();
+}
+setInterval(renderCD,1000);
 function renderForm(){
   $('sub').textContent='Pedido a Uniformes Bahía'+(CFG.titulo?' · '+CFG.titulo:'');
-  $('cerrado').classList.toggle('hide',CFG.abierto!==false);
-  $('form').classList.toggle('hide',CFG.abierto===false);
+  $('cerrado').classList.toggle('hide',abierto());
+  $('form').classList.toggle('hide',!abierto());
+  renderCD();
   $('fModelo').innerHTML=Object.entries(MODELS).map(([k,m])=>`<div class="mcard${F.modelo===k?' on':''}" role="button" tabindex="0" data-v="${k}"><div><b>${esc(m.marca)} ${esc(m.nombre)}</b><span>${esc(m.ref)} · ${esc(m.det)}</span></div><div class="side"><span class="tag">${esc(m.para)}</span><a href="${esc(m.url)}" target="_blank" rel="noopener">Tallas y colores ↗</a></div></div>`).join('');
   const M=MODELS[F.modelo];$('rest').classList.toggle('hide',!M);if(!M)return;
   const tc=t=>`<span class="chip${F.talla===t?' on':''}" role="button" tabindex="0" data-v="${esc(t)}">${esc(t)}</span>`;
@@ -358,8 +385,6 @@ function renderForm(){
   $('fColores').innerHTML=colsOf(F.modelo).map(c=>{const s=F.colores.find(x=>x.c===c.name),ok=allowed(F.modelo,F.talla,c.code,c.name);return `<span class="chip${s?' on':''}${ok?'':' off'}" role="button" tabindex="0" data-v="${esc(c.name)}"${ok?'':' aria-disabled="true" title="No hay en esta talla"'}><i class="sw" style="background:${esc(c.hex)}"></i>${esc(c.name)}<span class="q"><span data-q="-1">−</span><b>${s?s.n:1}</b><span data-q="1">+</span></span></span>`}).join('');
   $('fLogo').innerHTML=CFG.logos.map((l,i)=>`<div class="lcard${F.logo===l.name?' on':''}" role="button" tabindex="0" data-v="${esc(l.name)}"><div class="im">${l.img?`<img src="${esc(l.img)}" alt="">`:i+1}</div>${esc(l.name)}</div>`).join('');
   $('fLogoCol').innerHTML=CFG.logoCol.map(c=>`<span class="chip${F.logoCol===c?' on':''}" role="button" tabindex="0" data-v="${esc(c)}">${esc(c)}</span>`).join('');
-  $('altBox').classList.toggle('hide',!M.alt);
-  if(M.alt){const o=MODELS[M.alt];$('altTxt').textContent=`Si el color no está en ${M.marca} ${M.nombre}, me vale la ${o.marca} ${o.nombre}`}
   if(!F.logo&&CFG.logos.length===1)F.logo=CFG.logos[0].name;
 }
 function pick(id,key,after){$(id).addEventListener('click',e=>{if(e.target.closest('a'))return;const el=e.target.closest('[data-v]');if(!el)return;F[key]=F[key]===el.dataset.v?'':el.dataset.v;after&&after();$('err').textContent='';renderForm()})}
@@ -371,11 +396,12 @@ $('fColores').addEventListener('click',e=>{const el=e.target.closest('[data-v]')
   $('err').textContent='';renderForm()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
 $('add').onclick=async()=>{
+  if(!abierto()){renderForm();return}
   const nombre=$('nombre').value.trim();
   const falta=[!nombre&&'para quién es',!F.modelo&&'el modelo',!F.talla&&'la talla',!F.colores.length&&'algún color',CFG.logos.length&&!F.logo&&'el logo',CFG.logoCol.length&&!F.logoCol&&'el color del logo'].filter(Boolean);
   if(falta.length){$('err').textContent='Falta: '+falta.join(', ')+'.';if(!nombre)$('nombre').focus();return}
   $('add').disabled=true;
-  try{await DB.add({nombre,modelo:F.modelo,talla:F.talla,colores:F.colores.map(c=>({c:c.c,n:c.n,code:colInfo(F.modelo,c.c).code||''})),logo:F.logo,logoCol:F.logoCol,alt:!!MODELS[F.modelo].alt&&$('fAlt').checked,fecha:Date.now()});
+  try{await DB.add({nombre,modelo:F.modelo,talla:F.talla,colores:F.colores.map(c=>({c:c.c,n:c.n,code:colInfo(F.modelo,c.c).code||''})),logo:F.logo,logoCol:F.logoCol,fecha:Date.now()});
     const n=F.colores.reduce((a,c)=>a+c.n,0);toast(`Añadido: ${n} camiseta${n>1?'s':''} talla ${F.talla}`);
     F.colores=[];F.talla='';renderForm();}
   catch(e){$('err').textContent='No se pudo guardar. Comprueba la conexión.'}
@@ -423,7 +449,7 @@ $('cpCsv').onclick=()=>{const r=[['Persona','Marca','Modelo','Ref.','Talla','Có
 let LOGOS=[];
 const colText=m=>colsOf(m).map(c=>`${c.name}${c.code?' ('+c.code+')':''} ${c.hex}${c.kid?' niño':''}`).join('\n');
 function renderCfg(){
-  $('cTitulo').value=CFG.titulo||'';$('cAbierto').checked=CFG.abierto!==false;$('cLogoCol').value=CFG.logoCol.join('\n');
+  $('cTitulo').value=CFG.titulo||'';$('cAbierto').checked=CFG.abierto!==false;$('cCierre').value=CFG.cierre||'';$('cAuto').checked=CFG.auto!==false;$('cLogoCol').value=CFG.logoCol.join('\n');
   $('cMods').innerHTML=Object.entries(MODELS).map(([k,m])=>`<div><h3>${esc(m.marca)} ${esc(m.nombre)} <span class="hint">${esc(m.para)}</span></h3><textarea id="cc-${k}"></textarea></div>`).join('');
   for(const k in MODELS)$('cc-'+k).value=colText(k);
   LOGOS=JSON.parse(JSON.stringify(CFG.logos));renderLogos();
@@ -435,7 +461,7 @@ $('nlAdd').onclick=async()=>{const name=$('nlName').value.trim();if(!name){$('cf
 const lines=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
 const parseCol=l=>{const kid=/\s+ni[ñn]o\s*$/i.test(l);l=l.replace(/\s+ni[ñn]o\s*$/i,'');const m=l.match(/^(.*?)\s*(?:\(([^)]*)\))?\s*(#[0-9a-f]{3,6})?$/i);const o={name:m[1].trim(),code:(m[2]||'').trim(),hex:m[3]||'#cccccc'};if(kid)o.kid=true;return o};
 async function saveCfg(colores){
-  try{await DB.saveCfg({titulo:$('cTitulo').value.trim(),abierto:$('cAbierto').checked,logos:LOGOS,logoCol:lines('cLogoCol'),colores});$('cfgMsg').textContent='Ajustes guardados.'}catch(e){$('cfgMsg').textContent='Error al guardar: '+e.message}}
+  try{await DB.saveCfg({titulo:$('cTitulo').value.trim(),abierto:$('cAbierto').checked,cierre:$('cCierre').value,auto:$('cAuto').checked,logos:LOGOS,logoCol:lines('cLogoCol'),colores});$('cfgMsg').textContent='Ajustes guardados.'}catch(e){$('cfgMsg').textContent='Error al guardar: '+e.message}}
 $('saveCfg').onclick=()=>{const colores={};for(const k in MODELS)colores[k]=lines('cc-'+k).map(parseCol).filter(c=>c.name);saveCfg(colores)};
 $('restore').onclick=e=>arm(e.target,'¿Volver a los colores del catálogo?',()=>saveCfg({}));
 $('wipe').onclick=e=>arm(e.target,'¿Borrar TODOS los pedidos?',async()=>{await DB.wipe();e.target.classList.remove('armed');e.target.textContent='Vaciar todos los pedidos';$('cfgMsg').textContent='Pedidos borrados.'});
