@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camisetas del taller</title>
+<meta name="claude:search" content="Formulario para pedir las camisetas de trabajo del taller: se escribe para quién es la camiseta y se elige con botones el modelo (Roly Dogo Premium de hombre, Roly Capri de mujer o Fruit of the Loom Super Premium), la talla, los colores del catálogo y el logo. Incluye una pantalla de administración con PIN que junta todos los pedidos por modelo, color y talla, con referencias y códigos de color, para mandarlos al proveedor.">
+<meta name="theme-color" content="#1b1d22">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: práctico, de taller. IDEA: hoja de pedido de ropa de trabajo.
+   PICTURE: el propio formulario con muestras de color, modelos y logos.
+   COLOUR+TYPE: algodón claro, tinta casi negra, rojo hilo, verde azulado; Archivo.
+   LAYOUT: una columna de 640px; administración hasta 1000px. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#15171b);--card:light-dark(#fff,#1f2227);--ink:light-dark(#1b1d22,#eceae4);--mute:light-dark(#6b6d72,#9a9ca2);--line:light-dark(#dcdad3,#33363d);--acc:light-dark(#c8102e,#ff5a6e);--sup:light-dark(#0f5e63,#5fc4c9);--soft:light-dark(#eef4f4,#1d2c2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}.wide{max-width:1000px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+input,select,textarea{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;width:100%}
+.hint{font-size:14px;color:var(--mute)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#1b1d22;color:#f6f5f1;padding:18px 0}
+header .wrap{display:flex;gap:16px;align-items:center}
+#logoTaller{height:64px;max-width:40%;object-fit:contain;flex:none}
+header h1{font-stretch:78%;font-weight:800;font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0}
+header p{margin:4px 0 0;opacity:.75;font-size:15px}
+.banner{background:#f4c20d;color:#1b1d22;padding:8px 16px;font-size:14px;text-align:center}
+</style>
+<div class="banner hide" id="demo">Modo prueba: los pedidos solo se guardan en este navegador. Falta poner la configuración de Firebase.</div>
+<header><div class="wrap" id="hw">
+  <img id="logoTaller" src="logo-taller.svg" alt="Logo del taller" onerror="this.remove()">
+  <div><h1>Camisetas del taller</h1><p id="sub">Pedido a Uniformes Bahía</p></div>
+</div></header>
+
+<style>
+main{padding:20px 0 40px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.step h2{font-stretch:80%;font-size:22px;line-height:1.1;margin:0 0 12px;display:flex;gap:10px;align-items:center}
+.step h2 i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-size:16px;display:grid;place-items:center}
+.fld{margin-top:18px}.fld>b{display:block;font-size:15px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:15px;cursor:pointer;user-select:none}
+.chip.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+.chip.off{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.chip .sw{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);margin-left:-8px;flex:none}
+.chip .q{display:none;align-items:center;gap:4px;margin-right:-8px}
+.chip.on .q{display:inline-flex}
+.chip .q span{width:30px;height:30px;line-height:28px;text-align:center;border-radius:50%;background:var(--soft);font-weight:700}
+.chip .q b{min-width:14px;text-align:center}
+.size .chip{min-width:58px;justify-content:center}
+.kidl{flex-basis:100%;font-size:13px;color:var(--mute);margin-top:4px}
+.models{display:grid;gap:8px}
+.mcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--card);text-align:left;display:flex;gap:12px;align-items:center;min-height:64px}
+.mcard .tag{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--sup)}
+.mcard>div:first-child{flex:1}.mcard .side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mcard .side a{font-size:13px;color:var(--sup);padding:4px 0;white-space:nowrap}.mcard b{display:block;font-size:16px}.mcard span{font-size:13px;color:var(--mute)}
+.mcard.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.lcard{border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;background:var(--card);text-align:center;font-size:14px}
+.lcard .im{height:80px;display:grid;place-items:center;background:repeating-conic-gradient(var(--soft) 0 25%,transparent 0 50%) 0 0/16px 16px;border-radius:8px;margin-bottom:6px;font-size:28px;font-weight:800;color:var(--mute)}
+.lcard img{max-width:100%;max-height:76px}
+.lcard.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:15px}
+.check input{width:24px;min-height:24px;flex:none;accent-color:var(--sup);margin-top:1px}
+.go{width:100%;margin-top:18px;min-height:52px;font-size:17px}
+.err{color:var(--acc);font-size:14px;margin-top:8px;min-height:1em}
+.mine{list-style:none;padding:0;margin:0}
+.mine li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.mine li div{flex:1}.mine small{color:var(--mute);display:block}
+.del{border-color:transparent;background:transparent;color:var(--mute)}
+.del.armed{background:var(--acc);border-color:var(--acc);color:#fff}
+.closed{background:var(--soft);border-radius:12px;padding:14px;margin-bottom:16px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sup);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+footer{text-align:center;padding:10px 0 30px}footer a{color:var(--mute);font-size:14px}
+</style>
+<main>
+<section class="wrap" id="v-pedir">
+  <div class="closed hide" id="cerrado">El pedido está cerrado. Si necesitas algo, habla con el encargado.</div>
+  <div class="step">
+    <h2><i>1</i>Camiseta para:</h2>
+    <input id="nombre" placeholder="Nombre" autocomplete="given-name">
+  </div>
+  <div class="step" id="form">
+    <h2><i>2</i>Elige la camiseta</h2>
+    <div class="fld" style="margin-top:0"><b>Modelo</b><div class="models" id="fModelo"></div></div>
+    <div id="rest" class="hide">
+      <div class="fld"><b>Talla</b><div class="chips size" id="fTalla"></div><div class="hint" id="tallaNota"></div></div>
+      <div class="fld"><b>Colores</b><span class="hint">Toca los que quieras. Con + y − eliges cuántas de cada color.</span><div class="chips" id="fColores" style="margin-top:8px"></div></div>
+      <div class="fld"><b>Logo</b><div class="logos" id="fLogo"></div></div>
+      <div class="fld"><b>Color del logo</b><div class="chips" id="fLogoCol"></div></div>
+      <label class="check" id="altBox"><input type="checkbox" id="fAlt" checked> <span id="altTxt"></span></label>
+    </div>
+    <button class="pri go" id="add">Añadir al pedido</button>
+    <div class="err" id="err"></div>
+    <p class="hint" style="margin:6px 0 0">¿Otra talla u otro modelo? Añade este y repite.</p>
+  </div>
+  <div class="step">
+    <h2><i>3</i><span id="mineTitle">Pedido</span></h2>
+    <ul class="mine" id="mine"></ul>
+  </div>
+  <button class="hide" id="install" style="width:100%">Instalar en el móvil</button>
+</section>
+
+<style>
+.gate{max-width:360px;margin:30px auto;text-align:center}
+.gate input{text-align:center;font-size:24px;letter-spacing:.3em;margin:12px 0}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 32px;margin-bottom:18px}
+.kpis b{font-stretch:78%;font-weight:800;font-size:clamp(36px,8vw,52px);line-height:1;color:var(--acc);display:block}
+.kpis span{color:var(--mute);font-size:14px}
+.atabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px}
+.atabs button{flex:none}.atabs button.on{background:var(--ink);color:var(--bg)}
+.model{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
+.model h3{margin:0;padding:12px 14px;font-stretch:82%;font-size:20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.model h3 small{font-weight:500;color:var(--mute);font-size:14px;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{color:var(--mute);font-weight:600;font-size:13px}
+td.z{color:var(--line)}tfoot td{font-weight:700}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--line);vertical-align:-1px;margin-right:6px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:420px;overflow:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.cfg>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.cfg h3{margin:0 0 6px;font-size:18px}
+.cfg textarea{min-height:220px;font-size:14px}
+.lg{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.lg .im{width:64px;height:48px;flex:none;display:grid;place-items:center;background:var(--soft);border-radius:8px}
+.lg img{max-width:60px;max-height:44px}
+.plist td:first-child{font-weight:600}
+</style>
+<section class="wrap wide hide" id="v-admin">
+  <div class="gate" id="gate">
+    <h2>Administración</h2>
+    <p class="hint">Introduce el PIN</p>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    <button class="pri" id="pinOk" style="width:100%">Entrar</button>
+    <div class="err" id="pinErr"></div>
+  </div>
+  <div class="hide" id="adm">
+    <div class="atabs"><button class="on" data-t="t-res">Resumen</button><button data-t="t-per">Por persona</button><button data-t="t-cfg">Ajustes</button></div>
+    <div id="t-res">
+      <div class="kpis" id="kpis"></div>
+      <div id="sum"></div>
+      <h3>Texto para Uniformes Bahía</h3>
+      <div class="row" style="margin-bottom:10px"><button class="pri" id="cpTxt">Copiar texto</button><button id="cpCsv">Copiar tabla (Excel)</button><span class="hint" id="cpMsg"></span></div>
+      <pre id="txt"></pre>
+    </div>
+    <div id="t-per" class="hide"><div class="scroll"><table class="plist"><thead><tr><th>Persona</th><th style="text-align:left">Modelo</th><th>Talla</th><th style="text-align:left">Colores</th><th style="text-align:left">Logo</th><th></th></tr></thead><tbody id="ptab"></tbody></table></div></div>
+    <div id="t-cfg" class="hide">
+      <div class="cfg">
+        <div><h3>Pedido</h3>
+          <label class="hint">Nombre del pedido</label><input id="cTitulo" placeholder="p. ej. Invierno 2026">
+          <label class="check"><input type="checkbox" id="cAbierto"> Pedido abierto (la gente puede pedir)</label>
+        </div>
+        <div><h3>Logos</h3><div id="cLogos"></div>
+          <div class="row" style="margin-top:10px"><input id="nlName" placeholder="Nombre del logo" style="flex:1 1 140px"><label class="hint" style="flex:1 1 140px">Imagen (opcional)<input type="file" id="nlImg" accept="image/*"></label><button id="nlAdd">Añadir logo</button></div>
+        </div>
+        <div><h3>Colores del logo</h3><textarea id="cLogoCol" style="min-height:120px"></textarea></div>
+      </div>
+      <p class="hint" style="margin:18px 0 8px">Colores de cada modelo, uno por línea: <i>Granate (57) #7a1f2e</i>. En la Dogo, añade <i>niño</i> al final de los colores que hay en talla de niño (<i>Blanco (01) #ffffff niño</i>); si no marcas ninguno, se ofrecen todos. Quita los que no queráis ofrecer. El tono es solo orientativo para la muestra.</p>
+      <div class="cfg" id="cMods"></div>
+      <div class="row" style="margin-top:16px"><button class="pri" id="saveCfg">Guardar ajustes</button><button id="restore">Restaurar colores del catálogo</button><button class="del" id="wipe">Vaciar todos los pedidos</button><span class="hint" id="cfgMsg"></span></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer><a href="#admin" id="lnkAdm">Administrar</a><a href="#" id="lnkBack" class="hide">← Volver al formulario</a></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======== CONFIGURACIÓN: pega aquí la de tu proyecto de Firebase ======== */
+const FIREBASE_CONFIG = {
+  apiKey: "PEGAR_AQUI",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+const ADMIN_PIN = "1234";   // cámbialo
+/* ======================================================================= */
+</script>
+<script>
+{
+/* ---------- Catálogo (roly.eu y fruitoftheloom.eu, dic. 2026; tonos orientativos) ---------- */
+const C=s=>s.trim().split('\n').map(l=>{const [code,name,hex]=l.split('|').map(x=>x.trim());return{code,name,hex}});
+const MODELS={
+  dogo:{marca:'Roly',nombre:'Dogo Premium',ref:'CA6502',para:'Hombre · niño',det:'100% algodón, 165 g/m²',alt:'super',url:'https://roly.eu/es/model_CA6502',
+    tallas:['S','M','L','XL','2XL','3XL','4XL','5XL'],kids:['3/4','5/6','7/8','9/10','11/12'],
+    limites:{'4XL':['01','02','55','56','05','58'],'5XL':['01','02']},
+    nota:'4XL solo en blanco, negro, marino, verde botella, royal y gris vigoré. 5XL solo en blanco y negro. Las tallas de niño (años) no vienen en todos los colores.',
+    colores:C(`01|Blanco|#ffffff
+02|Negro|#1a1a1a
+58|Gris vigoré|#a7a9ac
+108|Gris piedra|#b9b4a8
+46|Plomo oscuro|#4b4f54
+231|Ébano|#2b2a29
+55|Marino|#1f2a44
+05|Royal|#1f4fa8
+86|Azul denim|#4a6d8c
+100|Azul océano|#1d5f7a
+10|Celeste|#8ec5ea
+12|Turquesa|#00a3ad
+57|Granate|#7a1f2e
+60|Rojo|#c62828
+31|Naranja|#ef6c00
+03|Amarillo|#f6d32d
+118|Lima limón|#c6d93b
+07|Arena|#d8c8a8
+229|Angora|#ece4d2
+87|Chocolate|#4e342e
+67|Nogal|#6d4c3d
+56|Verde botella|#1b4d3e
+15|Verde militar|#5b5e3a
+24|Verde irish|#14955a
+83|Verde grass|#4caf50
+114|Verde oasis|#5e9e8a
+152|Verde aventura|#3e5b4a
+216|Verde tropical|#0f8a6a
+48|Rosa claro|#f4b6c8
+78|Rosetón|#e0457b
+230|Orquídea|#b07cc6
+71|Púrpura|#5b2a86`)},
+  capri:{marca:'Roly',nombre:'Capri',ref:'CA6683',para:'Mujer',det:'Entallada, 100% algodón, 170 g/m²',url:'https://roly.eu/es/model_CA6683',
+    tallas:['S','M','L','XL','2XL','3XL'],
+    colores:C(`01|Blanco|#ffffff
+132|Blanco vintage|#f3eee2
+02|Negro|#1a1a1a
+58|Gris vigoré|#a7a9ac
+108|Gris piedra|#b9b4a8
+46|Plomo oscuro|#4b4f54
+55|Marino|#1f2a44
+05|Royal|#1f4fa8
+86|Azul denim|#4a6d8c
+126|Azul lavado|#7d9cb8
+|Azul dusty|#7f95a8
+|Azul zen|#6fa3b5
+|Azul riviera|#2e6fa3
+|Azul lago|#3d7d9a
+10|Celeste|#8ec5ea
+12|Turquesa|#00a3ad
+|Ópalo|#a9d3cf
+57|Granate|#7a1f2e
+60|Rojo|#c62828
+|Rojo crisantemo|#a8323e
+120|Coral|#f27a6a
+31|Naranja|#ef6c00
+|Naranja greek|#d9772e
+|Naranja clay|#c4704f
+03|Amarillo|#f6d32d
+07|Arena|#d8c8a8
+|Angora|#ece4d2
+08|Moca|#8b6b55
+56|Verde botella|#1b4d3e
+15|Verde militar|#5b5e3a
+20|Verde kelly|#1e9b4f
+83|Verde grass|#4caf50
+114|Verde oasis|#5e9e8a
+152|Verde aventura|#3e5b4a
+|Verde mist|#a9bfae
+|Verde laurel|#6f7d55
+48|Rosa claro|#f4b6c8
+78|Rosetón|#e0457b
+|Lavanda|#b9a7d6
+71|Púrpura|#5b2a86
+|Iris púrpura|#6b4c9a`)},
+  super:{marca:'Fruit of the Loom',nombre:'Super Premium T',ref:'61-044',para:'Hombre',det:'100% algodón, 190–205 g/m²',alt:'dogo',url:'https://www.fruitoftheloom.eu/p/super-premium-t/0610440',
+    tallas:['S','M','L','XL','2XL','3XL','4XL','5XL'],
+    colores:C(`30|Blanco|#ffffff
+36|Negro|#1a1a1a
+93|Ceniza (ash)|#cfd0d2
+94|Gris jaspeado|#a5a7aa
+GL|Grafito claro|#6e7277
+XW|Zinc|#7c8288
+32|Marino|#1f2a44
+AZ|Marino oscuro|#141b2d
+51|Azul royal|#1f4fa8
+41|Burdeos|#6e1f2c
+40|Rojo|#c62828
+44|Naranja|#ef6c00
+34|Girasol|#f6b51d
+3M|Caqui|#b8a77e
+CQ|Chocolate|#4e342e
+59|Oliva clásico|#5a5a3a
+38|Verde botella|#1b4d3e`)}
+};
+const DEF={titulo:'',abierto:true,logos:[{name:'Logo 1',img:''},{name:'Logo 2',img:''},{name:'Logo 3',img:''}],logoCol:['Blanco','Negro'],colores:{}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2500)};
+const loadJS=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+const colsOf=m=>(CFG.colores&&CFG.colores[m]&&CFG.colores[m].length?CFG.colores[m]:MODELS[m].colores);
+const colInfo=(m,name)=>colsOf(m).find(c=>c.name===name)||{name,code:'',hex:'#ccc'};
+const mLabel=m=>{const x=MODELS[m];return x?`${x.marca} ${x.nombre} (${x.ref}) · ${x.para}`:m};
+
+/* ---------- Almacenamiento: Firebase o modo prueba ---------- */
+let CFG=JSON.parse(JSON.stringify(DEF)),PED=[];
+const DB={};
+async function initDB(){
+  const real=FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.apiKey!=='PEGAR_AQUI';
+  if(real){try{
+    await loadJS('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+    await loadJS('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+    firebase.initializeApp(FIREBASE_CONFIG);const fs=firebase.firestore();
+    const col=fs.collection('camisetas_pedidos'),cfg=fs.collection('camisetas_ajustes').doc('listas');
+    DB.add=o=>col.add(o);DB.del=id=>col.doc(id).delete();DB.saveCfg=c=>cfg.set(c);
+    DB.wipe=async()=>{const s=await col.get();let b=fs.batch(),n=0;for(const d of s.docs){b.delete(d.ref);if(++n%400===0){await b.commit();b=fs.batch()}}await b.commit()};
+    col.onSnapshot(s=>{PED=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>toast('Error de conexión: '+e.message));
+    cfg.onSnapshot(d=>{if(d.exists)CFG={...DEF,...d.data()};renderAll(true)});
+    return;
+  }catch(e){toast('No se pudo conectar con Firebase')}}
+  $('demo').classList.remove('hide');
+  try{PED=JSON.parse(ls.get('cam2.ped'))||[];const c=JSON.parse(ls.get('cam2.cfg'));if(c)CFG={...DEF,...c}}catch(e){}
+  const persist=()=>{ls.set('cam2.ped',JSON.stringify(PED));renderAll()};
+  DB.add=async o=>{PED.push({id:Math.random().toString(36).slice(2,10),...o});persist()};
+  DB.del=async id=>{PED=PED.filter(p=>p.id!==id);persist()};
+  DB.saveCfg=async c=>{CFG=c;ls.set('cam2.cfg',JSON.stringify(c));renderAll(true)};
+  DB.wipe=async()=>{PED=[];persist()};
+  renderAll(true);
+}
+
+/* ---------- Formulario ---------- */
+const F={modelo:'',talla:'',colores:[],logo:'',logoCol:''};
+$('nombre').value=ls.get('cam.nombre')||'';
+$('nombre').addEventListener('input',e=>{ls.set('cam.nombre',e.target.value.trim());renderMine()});
+const isKid=(m,t)=>!!MODELS[m]?.kids?.includes(t);
+const allowed=(m,talla,code,name)=>{const L=MODELS[m]?.limites?.[talla];if(L&&!L.includes(code))return false;
+  if(isKid(m,talla)){const cs=colsOf(m);if(cs.some(c=>c.kid))return !!(cs.find(c=>c.name===name)||{}).kid}return true};
+function renderForm(){
+  $('sub').textContent='Pedido a Uniformes Bahía'+(CFG.titulo?' · '+CFG.titulo:'');
+  $('cerrado').classList.toggle('hide',CFG.abierto!==false);
+  $('form').classList.toggle('hide',CFG.abierto===false);
+  $('fModelo').innerHTML=Object.entries(MODELS).map(([k,m])=>`<div class="mcard${F.modelo===k?' on':''}" role="button" tabindex="0" data-v="${k}"><div><b>${esc(m.marca)} ${esc(m.nombre)}</b><span>${esc(m.ref)} · ${esc(m.det)}</span></div><div class="side"><span class="tag">${esc(m.para)}</span><a href="${esc(m.url)}" target="_blank" rel="noopener">Tallas y colores ↗</a></div></div>`).join('');
+  const M=MODELS[F.modelo];$('rest').classList.toggle('hide',!M);if(!M)return;
+  const tc=t=>`<span class="chip${F.talla===t?' on':''}" role="button" tabindex="0" data-v="${esc(t)}">${esc(t)}</span>`;
+  $('fTalla').innerHTML=M.tallas.map(tc).join('')+(M.kids?`<span class="kidl">Niño (años)</span>`+M.kids.map(tc).join(''):'');
+  $('tallaNota').textContent=M.nota||'';
+  $('fColores').innerHTML=colsOf(F.modelo).map(c=>{const s=F.colores.find(x=>x.c===c.name),ok=allowed(F.modelo,F.talla,c.code,c.name);return `<span class="chip${s?' on':''}${ok?'':' off'}" role="button" tabindex="0" data-v="${esc(c.name)}"${ok?'':' aria-disabled="true" title="No hay en esta talla"'}><i class="sw" style="background:${esc(c.hex)}"></i>${esc(c.name)}<span class="q"><span data-q="-1">−</span><b>${s?s.n:1}</b><span data-q="1">+</span></span></span>`}).join('');
+  $('fLogo').innerHTML=CFG.logos.map((l,i)=>`<div class="lcard${F.logo===l.name?' on':''}" role="button" tabindex="0" data-v="${esc(l.name)}"><div class="im">${l.img?`<img src="${esc(l.img)}" alt="">`:i+1}</div>${esc(l.name)}</div>`).join('');
+  $('fLogoCol').innerHTML=CFG.logoCol.map(c=>`<span class="chip${F.logoCol===c?' on':''}" role="button" tabindex="0" data-v="${esc(c)}">${esc(c)}</span>`).join('');
+  $('altBox').classList.toggle('hide',!M.alt);
+  if(M.alt){const o=MODELS[M.alt];$('altTxt').textContent=`Si el color no está en ${M.marca} ${M.nombre}, me vale la ${o.marca} ${o.nombre}`}
+  if(!F.logo&&CFG.logos.length===1)F.logo=CFG.logos[0].name;
+}
+function pick(id,key,after){$(id).addEventListener('click',e=>{if(e.target.closest('a'))return;const el=e.target.closest('[data-v]');if(!el)return;F[key]=F[key]===el.dataset.v?'':el.dataset.v;after&&after();$('err').textContent='';renderForm()})}
+pick('fModelo','modelo',()=>{const M=MODELS[F.modelo];if(!M)return;if(!M.tallas.includes(F.talla))F.talla='';const names=colsOf(F.modelo).map(c=>c.name);F.colores=F.colores.filter(c=>names.includes(c.c))});
+pick('fTalla','talla',()=>{const lost=F.colores.filter(c=>!allowed(F.modelo,F.talla,colInfo(F.modelo,c.c).code,c.c));if(lost.length){F.colores=F.colores.filter(c=>!lost.includes(c));toast(`En ${F.talla} no hay: ${lost.map(c=>c.c.toLowerCase()).join(', ')}`)}});
+pick('fLogo','logo');pick('fLogoCol','logoCol');
+$('fColores').addEventListener('click',e=>{const el=e.target.closest('[data-v]');if(!el||el.classList.contains('off'))return;const n=el.dataset.v,s=F.colores.find(x=>x.c===n),q=+e.target.dataset.q||0;
+  if(q&&s){s.n+=q;if(s.n<1)F.colores=F.colores.filter(x=>x!==s)}else if(!q){s?F.colores=F.colores.filter(x=>x!==s):F.colores.push({c:n,n:1})}
+  $('err').textContent='';renderForm()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
+$('add').onclick=async()=>{
+  const nombre=$('nombre').value.trim();
+  const falta=[!nombre&&'para quién es',!F.modelo&&'el modelo',!F.talla&&'la talla',!F.colores.length&&'algún color',CFG.logos.length&&!F.logo&&'el logo',CFG.logoCol.length&&!F.logoCol&&'el color del logo'].filter(Boolean);
+  if(falta.length){$('err').textContent='Falta: '+falta.join(', ')+'.';if(!nombre)$('nombre').focus();return}
+  $('add').disabled=true;
+  try{await DB.add({nombre,modelo:F.modelo,talla:F.talla,colores:F.colores.map(c=>({c:c.c,n:c.n,code:colInfo(F.modelo,c.c).code||''})),logo:F.logo,logoCol:F.logoCol,alt:!!MODELS[F.modelo].alt&&$('fAlt').checked,fecha:Date.now()});
+    const n=F.colores.reduce((a,c)=>a+c.n,0);toast(`Añadido: ${n} camiseta${n>1?'s':''} talla ${F.talla}`);
+    F.colores=[];F.talla='';renderForm();}
+  catch(e){$('err').textContent='No se pudo guardar. Comprueba la conexión.'}
+  $('add').disabled=false;
+};
+const desc=p=>p.colores.map(c=>c.c.toLowerCase()+(c.n>1?' ×'+c.n:'')).join(', ');
+const qty=p=>p.colores.reduce((a,c)=>a+c.n,0);
+function renderMine(){
+  const raw=$('nombre').value.trim(),me=norm(raw);const mine=me?PED.filter(p=>norm(p.nombre)===me).sort((a,b)=>a.fecha-b.fecha):[];
+  $('mineTitle').textContent=raw?'Pedido de '+raw:'Pedido';
+  $('mine').innerHTML=mine.length?mine.map(p=>{const M=MODELS[p.modelo];return `<li><div><b>${esc(M?M.marca+' '+M.nombre:p.modelo)} · talla ${esc(p.talla)}</b><small>${esc(desc(p))} · ${esc(p.logo)}${p.logoCol?' '+esc(p.logoCol.toLowerCase()):''}${p.alt?' · vale la otra marca':''}</small></div><button class="del" data-id="${esc(p.id)}">Quitar</button></li>`}).join('')+`<li><div><b>Total: ${mine.reduce((a,p)=>a+qty(p),0)} camisetas</b><small>Ya está enviado, no hay que hacer nada más.</small></div></li>`
+    :`<li class="hint">${me?'Aún no hay nada pedido para '+esc(raw)+'.':'Escribe arriba para quién es la camiseta.'}</li>`;
+}
+function arm(btn,label,fn){if(!btn.classList.contains('armed')){btn.classList.add('armed');btn.dataset.l=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.isConnected){btn.classList.remove('armed');btn.textContent=btn.dataset.l}},3000);return}fn()}
+$('mine').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)arm(b,'¿Seguro?',()=>DB.del(b.dataset.id))});
+
+/* ---------- Administración ---------- */
+let admin=false;try{admin=sessionStorage.getItem('cam.adm')==='1'}catch(e){}
+$('pinOk').onclick=()=>{if($('pin').value===ADMIN_PIN){admin=true;try{sessionStorage.setItem('cam.adm','1')}catch(e){}route()}else $('pinErr').textContent='PIN incorrecto'};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('pinOk').click()});
+document.querySelector('.atabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('.atabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['t-res','t-per','t-cfg'].forEach(i=>$(i).classList.toggle('hide',i!==t))});
+const ORDER=['3/4','5/6','7/8','9/10','11/12','XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
+const tsort=a=>a.sort((x,y)=>{const i=ORDER.indexOf(x),j=ORDER.indexOf(y);return(i<0?99:i)-(j<0?99:j)});
+function agg(){const out={};for(const p of PED)for(const c of p.colores){const m=out[p.modelo]??={};const k=c.c+'|'+p.logo+'|'+p.logoCol;const r=m[k]??={color:c.c,code:c.code||colInfo(p.modelo,c.c).code,logo:p.logo,logoCol:p.logoCol,t:{}};r.t[p.talla]=(r.t[p.talla]||0)+c.n}return out}
+const cname=r=>(r.code?r.code+' ':'')+r.color;
+function renderAdmin(){
+  const A=agg(),keys=Object.keys(MODELS).filter(k=>A[k]).concat(Object.keys(A).filter(k=>!MODELS[k])),total=PED.reduce((a,p)=>a+qty(p),0);
+  const gente=new Set(PED.map(p=>norm(p.nombre))).size;
+  $('kpis').innerHTML=`<div><b>${total}</b><span>camisetas</span></div><div><b style="color:var(--sup)">${gente}</b><span>personas</span></div>`;
+  $('sum').innerHTML=keys.length?keys.map(k=>{const rows=Object.values(A[k]).sort((a,b)=>a.color.localeCompare(b.color,'es'));const ts=tsort([...new Set(rows.flatMap(r=>Object.keys(r.t)))]);const sub=rows.reduce((a,r)=>a+Object.values(r.t).reduce((x,y)=>x+y,0),0);
+    return `<div class="model"><h3>${esc(mLabel(k))}<small>${sub} uds.</small></h3><div class="scroll"><table><thead><tr><th>Color · logo</th>${ts.map(t=>`<th>${esc(t)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows.map(r=>`<tr><td><i class="dot" style="background:${esc(colInfo(k,r.color).hex)}"></i>${esc(cname(r))} <span class="hint">· ${esc(r.logo)} ${esc((r.logoCol||'').toLowerCase())}</span></td>${ts.map(t=>r.t[t]?`<td>${r.t[t]}</td>`:'<td class="z">·</td>').join('')}<td><b>${Object.values(r.t).reduce((x,y)=>x+y,0)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${ts.map(t=>`<td>${rows.reduce((a,r)=>a+(r.t[t]||0),0)}</td>`).join('')}<td>${sub}</td></tr></tfoot></table></div></div>`}).join(''):'<p class="hint">Todavía no ha pedido nadie.</p>';
+  let t=`PEDIDO CAMISETAS TALLER${CFG.titulo?' – '+CFG.titulo:''}\nTotal: ${total} camisetas\n`;
+  for(const k of keys){t+=`\n${mLabel(k).toUpperCase()}\n`;for(const r of Object.values(A[k]).sort((a,b)=>a.color.localeCompare(b.color,'es')))t+=`- ${cname(r)} (${r.logo}${r.logoCol?', logo '+r.logoCol.toLowerCase():''}): ${tsort(Object.keys(r.t)).map(x=>x+' x'+r.t[x]).join(', ')}\n`}
+  const alt=PED.filter(p=>p.alt).map(p=>`${p.nombre} (${MODELS[p.modelo]?.nombre||p.modelo} ${p.talla})`);
+  if(alt.length)t+=`\nSi algún color no está en Dogo Premium o en Super Premium, servir en el otro modelo: ${alt.join('; ')}.\n`;
+  $('txt').textContent=total?t:'';
+  const ps=[...PED].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')||a.fecha-b.fecha);
+  $('ptab').innerHTML=ps.map(p=>`<tr><td>${esc(p.nombre)}</td><td style="text-align:left">${esc(MODELS[p.modelo]?.nombre||p.modelo)}${p.alt?' <span class="hint">(o la otra)</span>':''}</td><td>${esc(p.talla)}</td><td style="text-align:left;white-space:normal">${esc(desc(p))}</td><td style="text-align:left">${esc(p.logo)} ${esc((p.logoCol||'').toLowerCase())}</td><td><button class="del" data-id="${esc(p.id)}">Quitar</button></td></tr>`).join('')||'<tr><td colspan="6" class="hint">Sin pedidos.</td></tr>';
+}
+$('ptab').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)arm(b,'¿Seguro?',()=>DB.del(b.dataset.id))});
+const copy=async(s,m)=>{try{await navigator.clipboard.writeText(s);$('cpMsg').textContent=m}catch(e){$('cpMsg').textContent='No se pudo copiar: selecciónalo a mano.'}};
+$('cpTxt').onclick=()=>copy($('txt').textContent,'Copiado. Pégalo en WhatsApp o en el correo.');
+$('cpCsv').onclick=()=>{const r=[['Persona','Marca','Modelo','Ref.','Talla','Código color','Color','Cantidad','Logo','Color logo','Vale otro modelo']];for(const p of PED){const M=MODELS[p.modelo]||{};for(const c of p.colores)r.push([p.nombre,M.marca,M.nombre,M.ref,p.talla,c.code||'',c.c,c.n,p.logo,p.logoCol,p.alt?'Sí':'No'])}copy(r.map(x=>x.join('\t')).join('\n'),'Tabla copiada. Pégala en Excel.')};
+
+let LOGOS=[];
+const colText=m=>colsOf(m).map(c=>`${c.name}${c.code?' ('+c.code+')':''} ${c.hex}${c.kid?' niño':''}`).join('\n');
+function renderCfg(){
+  $('cTitulo').value=CFG.titulo||'';$('cAbierto').checked=CFG.abierto!==false;$('cLogoCol').value=CFG.logoCol.join('\n');
+  $('cMods').innerHTML=Object.entries(MODELS).map(([k,m])=>`<div><h3>${esc(m.marca)} ${esc(m.nombre)} <span class="hint">${esc(m.para)}</span></h3><textarea id="cc-${k}"></textarea></div>`).join('');
+  for(const k in MODELS)$('cc-'+k).value=colText(k);
+  LOGOS=JSON.parse(JSON.stringify(CFG.logos));renderLogos();
+}
+function renderLogos(){$('cLogos').innerHTML=LOGOS.map((l,i)=>`<div class="lg"><div class="im">${l.img?`<img src="${esc(l.img)}" alt="">`:'—'}</div><div style="flex:1">${esc(l.name)}</div><button class="del" data-i="${i}">Quitar</button></div>`).join('')||'<p class="hint">Sin logos.</p>'}
+$('cLogos').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null){LOGOS.splice(+i,1);renderLogos();$('cfgMsg').textContent='Pulsa «Guardar ajustes» para aplicar.'}});
+async function shrink(file){if(/svg/.test(file.type)){const t=await file.text();if(t.length<300000)return 'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(t)))}const bmp=await createImageBitmap(file);const k=Math.min(1,240/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/png')}
+$('nlAdd').onclick=async()=>{const name=$('nlName').value.trim();if(!name){$('cfgMsg').textContent='Ponle nombre al logo.';return}let img='';const f=$('nlImg').files[0];if(f){try{img=await shrink(f)}catch(e){$('cfgMsg').textContent='No se pudo leer la imagen.'}}LOGOS.push({name,img});$('nlName').value='';$('nlImg').value='';renderLogos();$('cfgMsg').textContent='Pulsa «Guardar ajustes» para aplicar.'};
+const lines=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+const parseCol=l=>{const kid=/\s+ni[ñn]o\s*$/i.test(l);l=l.replace(/\s+ni[ñn]o\s*$/i,'');const m=l.match(/^(.*?)\s*(?:\(([^)]*)\))?\s*(#[0-9a-f]{3,6})?$/i);const o={name:m[1].trim(),code:(m[2]||'').trim(),hex:m[3]||'#cccccc'};if(kid)o.kid=true;return o};
+async function saveCfg(colores){
+  try{await DB.saveCfg({titulo:$('cTitulo').value.trim(),abierto:$('cAbierto').checked,logos:LOGOS,logoCol:lines('cLogoCol'),colores});$('cfgMsg').textContent='Ajustes guardados.'}catch(e){$('cfgMsg').textContent='Error al guardar: '+e.message}}
+$('saveCfg').onclick=()=>{const colores={};for(const k in MODELS)colores[k]=lines('cc-'+k).map(parseCol).filter(c=>c.name);saveCfg(colores)};
+$('restore').onclick=e=>arm(e.target,'¿Volver a los colores del catálogo?',()=>saveCfg({}));
+$('wipe').onclick=e=>arm(e.target,'¿Borrar TODOS los pedidos?',async()=>{await DB.wipe();e.target.classList.remove('armed');e.target.textContent='Vaciar todos los pedidos';$('cfgMsg').textContent='Pedidos borrados.'});
+
+/* ---------- Navegación e instalación ---------- */
+function route(){
+  const adm=location.hash==='#admin';
+  $('v-pedir').classList.toggle('hide',adm);$('v-admin').classList.toggle('hide',!adm);
+  $('gate').classList.toggle('hide',admin);$('adm').classList.toggle('hide',!admin);
+  $('lnkAdm').classList.toggle('hide',adm);$('lnkBack').classList.toggle('hide',!adm);
+  $('hw').classList.toggle('wide',adm);
+}
+function renderAll(cfgChanged){renderForm();renderMine();renderAdmin();if(cfgChanged)renderCfg()}
+$('lnkBack').onclick=e=>{e.preventDefault();history.replaceState(null,'',location.pathname);route()};
+window.addEventListener('hashchange',route);
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').classList.remove('hide')});
+$('install').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('install').classList.add('hide')};
+if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$|netlify\.app$/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+route();renderForm();renderMine();initDB();
+}
+</script>
+</body>
+</html>
