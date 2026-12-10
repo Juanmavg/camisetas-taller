@@ -71,10 +71,12 @@ main{padding:20px 0 40px}
 .mcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--card);text-align:left;min-height:64px}
 .mcard .mt{display:flex;gap:12px;align-items:flex-start}.mcard .mt>div:not(.th){flex:1}
 .th{flex:none;width:64px;height:64px;border-radius:10px;background:#f1f0ec;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
-.th svg{width:58px;height:58px}.th img{width:100%;height:100%;object-fit:contain;background:#fff}
-.mine .th{width:48px;height:48px}.mine .th svg{width:44px;height:44px}
+.th svg{width:90%;height:90%}.th img{width:100%;height:100%;object-fit:contain;background:#fff}
+.mcard .th{width:96px;height:96px}
+.mine .th{width:56px;height:56px}
+@media(max-width:380px){.mcard .th{width:80px;height:80px}}
 .mcard .tag{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--sup)}
-.mcard b{display:block;font-size:16px}.mcard .mt span:not(.tag){font-size:13px;color:var(--mute)}
+.mcard b{display:block;font-size:16px;line-height:1.25}.mcard .tag{display:inline-block;margin:4px 0 2px}.mcard .dt{display:block;font-size:13px;color:var(--mute);line-height:1.4}
 .mcard.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .mcard .ml{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
 .mcard .ml a{font-size:13px;color:var(--sup);padding:4px 0}
@@ -560,7 +562,7 @@ function renderForm(){
   $('form').classList.toggle('hide',!abierto());
   renderCD();
   $('fCat').innerHTML=Object.entries(CATS).map(([k,v])=>`<span class="chip${F.cat===k?' on':''}" role="button" tabindex="0" data-v="${k}">${esc(v)}</span>`).join('');
-  $('fModelo').innerHTML=Object.entries(MODELS).filter(([k,m])=>m.cat===F.cat).map(([k,m])=>`<div class="mcard${F.modelo===k?' on':''}" role="button" tabindex="0" data-v="${k}"><div class="mt"><div class="th">${thumb(k,F.modelo===k&&F.colores.length?colInfo(k,F.colores[F.colores.length-1].c).hex:'')}</div><div><b>${esc(m.marca)} ${esc(m.nombre)}</b><span>${esc(m.ref)} · ${esc(m.det)}</span></div><span class="tag">${esc(m.para)}</span></div><div class="ml">${m.bahia?`<a href="${esc(m.bahia)}" target="_blank" rel="noopener">Uniformes Bahía (precio) ↗</a>`:''}${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">Web de ${esc(m.marca)} ↗</a>`:''}</div></div>`).join('');
+  $('fModelo').innerHTML=Object.entries(MODELS).filter(([k,m])=>m.cat===F.cat).map(([k,m])=>`<div class="mcard${F.modelo===k?' on':''}" role="button" tabindex="0" data-v="${k}"><div class="mt"><div class="th">${thumb(k,F.modelo===k&&F.colores.length?colInfo(k,F.colores[F.colores.length-1].c).hex:'')}</div><div><b>${esc(m.marca)} ${esc(m.nombre)}</b><span class="tag">${esc(m.para)}</span><span class="dt">${esc(m.ref)} · ${esc(m.det)}</span></div></div><div class="ml">${m.bahia?`<a href="${esc(m.bahia)}" target="_blank" rel="noopener">Uniformes Bahía (precio) ↗</a>`:''}${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">Web de ${esc(m.marca)} ↗</a>`:''}</div></div>`).join('');
   const M=MODELS[F.modelo];$('rest').classList.toggle('hide',!M);if(!M)return;
   const tc=t=>`<span class="chip${F.talla===t?' on':''}" role="button" tabindex="0" data-v="${esc(t)}">${esc(t)}</span>`;
   $('fTalla').innerHTML=M.tallas.map(tc).join('')+(M.kids?`<span class="kidl">Niño (años)</span>`+M.kids.map(tc).join(''):'');
